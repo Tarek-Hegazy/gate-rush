@@ -179,6 +179,17 @@ namespace GateRush.UI
             return img;
         }
 
+        public static void ErrorBanner(Transform parent, string message)
+        {
+            RectTransform rt = Node("error", parent);
+            At(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 300f));
+            var img = rt.gameObject.AddComponent<Image>();
+            img.color = new Color(0.8f, 0.05f, 0.05f, 0.92f);
+            Text label = Label(rt, message, 26, Color.white, TextAnchor.MiddleCenter, true);
+            Stretch(label.rectTransform);
+            rt.SetAsLastSibling();
+        }
+
         public static void Stretch(RectTransform rt)
         {
             rt.anchorMin = Vector2.zero;

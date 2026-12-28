@@ -11,7 +11,15 @@ namespace GateRush.UI
         {
             Root = UIFactory.Node(name, parent);
             UIFactory.Stretch(Root);
-            Build();
+            try
+            {
+                Build();
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("[GateRush] screen " + name + " failed: " + e);
+                UIFactory.ErrorBanner(Root, name + ": " + e.Message);
+            }
             Hide();
         }
 
