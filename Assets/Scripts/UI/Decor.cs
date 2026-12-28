@@ -112,6 +112,31 @@ namespace GateRush.UI
             return badge;
         }
 
+        /// <summary>Full-screen vertical fade, so the real 3D scene stays visible under the UI.</summary>
+        public static Image VerticalFade(Transform parent, string name, Color top, Color bottom)
+        {
+            RectTransform rt = UIFactory.Node(name, parent);
+            UIFactory.Stretch(rt);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.raycastTarget = false;
+
+            const int height = 256;
+            var tex = new Texture2D(2, height, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            for (int y = 0; y < height; y++)
+            {
+                Color c = Color.Lerp(bottom, top, y / (float)(height - 1));
+                tex.SetPixel(0, y, c);
+                tex.SetPixel(1, y, c);
+            }
+            tex.Apply();
+            img.sprite = Sprite.Create(tex, new Rect(0, 0, 2, height), new Vector2(0.5f, 0.5f), 100f);
+            img.type = Image.Type.Simple;
+            img.color = Color.white;
+            return img;
+        }
+
         public static Image Dim(Transform parent)
         {
             RectTransform rt = UIFactory.Node("dim", parent);
