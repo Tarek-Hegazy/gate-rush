@@ -90,7 +90,8 @@ namespace GateRush.EditorTools
         /// </summary>
         private static void EnsureAlwaysIncludedShaders()
         {
-            var wanted = new[] { "Standard", "Sprites/Default", "Unlit/Color", "Unlit/Texture", "Particles/Standard Unlit" };
+            var wanted = new[] { "Standard", "Sprites/Default", "Unlit/Color", "Unlit/Texture", "Particles/Standard Unlit",
+                "Shader Graphs/glTF-pbrMetallicRoughness", "Shader Graphs/glTF-pbrSpecularGlossiness" };
             var graphics = AssetDatabase.LoadAssetAtPath<GraphicsSettings>("ProjectSettings/GraphicsSettings.asset");
             if (graphics == null) return;
 
@@ -134,9 +135,9 @@ namespace GateRush.EditorTools
         /// <summary>Pulls the CC0 models into StreamingAssets so the WebGL build ships real meshes.</summary>
         private static void FetchCc0Props()
         {
-            const string dir = "Assets/StreamingAssets/Models";
-            if (!AssetDatabase.IsValidFolder("Assets/StreamingAssets")) AssetDatabase.CreateFolder("Assets", "StreamingAssets");
-            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/StreamingAssets", "Models");
+            const string dir = "Assets/Resources/Models";
+            
+            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/Resources", "Models");
 
             int fetched = 0;
             int wanted = PropFiles.Length + CityFiles.Length;

@@ -1,31 +1,35 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using GLTFast;
 using UnityEngine;
 
 namespace GateRush.Gameplay
 {
     /// <summary>
-    /// Loads the CC0 glTF models that ship in StreamingAssets and hands out instances.
-    /// Models stay optional: if a file is missing the world keeps its own primitives,
-    /// so a build never depends on a download having succeeded.
+    /// Hands out the CC0 models that ship in Resources/Models. glTFast imports the .glb files at
+    /// build time, so they are ordinary prefabs here: no runtime parsing and nothing to await.
+    /// Models stay optional — a missing file falls back to the world's own primitives.
     /// </summary>
     public static class PropLibrary
     {
-        private static readonly string[] Names =
+        // Kenney "Mini Arena" / "City Builder" props.
+        private static readonly string[] Props =
         {
-            "character-soldier",
-            "column",
-            "column-damaged",
-            "statue",
-            "banner",
-            "bricks",
-            "building-small-a",
-            "grass-trees"
+            "column", "column-damaged", "statue", "banner", "bricks",
+            "building-small-a", "building-small-b", "grass-trees"
+        };
+
+        // Kenney "Animated Characters Retro" (CC0), supplied by Tarek.
+        private static readonly string[] Characters =
+        {
+            "Characters/character-medium",
+            "Characters/character-large",
+            "Characters/character-feminine",
+            "Characters/anim-walk",
+            "Characters/anim-attack",
+            "Characters/anim-idle"
         };
 
         private static readonly Dictionary<string, GameObject> Prefabs = new Dictionary<string, GameObject>();
-        private static bool _started;
+        private static bool _loaded;
 
         public static int LoadedCount { get { return Prefabs.Count; } }
 
@@ -34,40 +38,26 @@ namespace GateRush.Gameplay
             return Prefabs.ContainsKey(name);
         }
 
-        public static async Task LoadAll()
+        public static void LoadAll()
         {
-            if (_started) return;
-            _started = true;
+            if (_loaded) return;
+            _loaded = true;
 
-            var holder = new GameObject("PropLibrary");
-            Object.DontDestroyOnLoad(holder);
+            foreach (string name in Props) Load("Models/" + name);
+            foreach (string name in Characters) Load("Models/" + name);
 
-            foreach (string name in Names)
+            Debug.LogError("[GateRush] models loaded: " + Prefabs.Count + "/" + (Props.Length + Characters.Length));
+        }
+
+        private static void Load(string resourcePath)
+        {
+            var prefab = Resources.Load<GameObject>(resourcePath);
+            if (prefab == null)
             {
-                string url = Application.streamingAssetsPath + "/Models/" + name + ".glb";
-                try
-                {
-                    var gltf = new GltfImport();
-                    bool ok = await gltf.Load(url);
-                    if (!ok)
-                    {
-                        Debug.LogWarning("[GateRush] prop '" + name + "' failed to parse from " + url);
-                        continue;
-                    }
-
-                    var go = new GameObject("prop_" + name);
-                    go.transform.SetParent(holder.transform, false);
-                    await gltf.InstantiateMainSceneAsync(go.transform);
-                    go.SetActive(false);
-                    Prefabs[name] = go;
-                }
-                catch (System.Exception e)
-                {
-                    Debug.LogWarning("[GateRush] prop '" + name + "' failed: " + e.Message);
-                }
+                Debug.LogWarning("[GateRush] model missing: " + resourcePath);
+                return;
             }
-
-            Debug.LogError("[GateRush] props loaded: " + Prefabs.Count + "/" + Names.Length);
+            Prefabs[resourcePath.Substring("Models/".Length)] = prefab;
         }
 
         /// <summary>Returns an instance of a loaded model, or null when the model is not available.</summary>
@@ -91,7 +81,9 @@ namespace GateRush.Gameplay
             GameObject prefab;
             if (!Prefabs.TryGetValue(name, out prefab) || prefab == null) return null;
             var filter = prefab.GetComponentInChildren<MeshFilter>(true);
-            return filter != null ? filter.sharedMesh : null;
+            if (filter != null) return filter.sharedMesh;
+            var skinned = prefab.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            return skinned != null ? skinned.sharedMesh : null;
         }
     }
 }

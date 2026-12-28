@@ -143,6 +143,11 @@ namespace GateRush.Gameplay
             PropLibrary.Spawn("grass-trees", transform, new Vector3(laneHalfWidth + 9.5f, 0f, baseZ + 6f), 1.6f, 0f);
             PropLibrary.Spawn("grass-trees", transform, new Vector3(-laneHalfWidth - 10f, 0f, baseZ + 4f), 1.5f, 0f);
 
+            // A few characters from the retro pack stand guard at the cannon, facing up the lane.
+            PropLibrary.Spawn("Characters/character-large", transform, new Vector3(-laneHalfWidth - 1.9f, 0f, 3.4f), 0.9f, 20f);
+            PropLibrary.Spawn("Characters/character-feminine", transform, new Vector3(laneHalfWidth + 1.9f, 0f, 3.6f), 0.9f, -20f);
+            PropLibrary.Spawn("Characters/character-medium", transform, new Vector3(laneHalfWidth + 2.6f, 0f, 5.4f), 0.9f, -35f);
+
             Material obelisk = Mats.Opaque(_t.sandDark, 0.3f);
             Prim(PrimitiveType.Cube, "obeliskL", new Vector3(-laneHalfWidth - 1.6f, 2.2f, 2.4f), new Vector3(0.7f, 4.4f, 0.7f), obelisk, transform);
             Prim(PrimitiveType.Cube, "obeliskR", new Vector3(laneHalfWidth + 1.6f, 2.2f, 2.4f), new Vector3(0.7f, 4.4f, 0.7f), obelisk, transform);
