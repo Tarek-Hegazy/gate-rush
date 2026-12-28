@@ -325,7 +325,8 @@ namespace GateRush.Gameplay
                 guard++;
                 _spawned++;
                 float x = UnityEngine.Random.Range(-Tuning.laneHalfWidth + 0.4f, Tuning.laneHalfWidth - 0.4f);
-                SpawnEnemy(x, Tuning.baseZ - 1.2f);
+                float z = Tuning.baseZ - 1.2f - UnityEngine.Random.Range(0f, 2.6f);
+                SpawnEnemy(x, z);
             }
         }
 
