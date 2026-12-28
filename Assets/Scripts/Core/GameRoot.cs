@@ -133,7 +133,8 @@ namespace GateRush.Core
                 es.transform.SetParent(transform, false);
             }
 
-            UiFont = Resources.Load<Font>("Fonts/Tajawal-Regular");
+            UiFont = Resources.Load<Font>("Fonts/Amiri-Regular");
+            if (UiFont == null) UiFont = Resources.Load<Font>("Fonts/Tajawal-Regular");
             if (UiFont == null)
             {
                 try { UiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); }
@@ -510,6 +511,9 @@ namespace GateRush.Core
 
         private static string DetectCapture()
         {
+            string fromJs = WebGlBridge.CaptureParam();
+            if (!string.IsNullOrEmpty(fromJs)) return fromJs;
+
             string url = Application.absoluteURL;
             if (!string.IsNullOrEmpty(url))
             {
