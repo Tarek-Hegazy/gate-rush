@@ -58,16 +58,32 @@ namespace GateRush.Gameplay
         }
 
         private static int _flushes;
+        private GameObject _marker;
 
         private void Flush(Material mat, int count, bool player)
         {
             if (++_flushes % 60 == 1)
             {
                 Vector3 p0 = _buffer[0].GetColumn(3);
+                Vector3 s0 = _buffer[0].lossyScale;
+                Color c = mat.color;
                 Debug.LogError("[GateRush] crowd draw count=" + count + " first=" + p0.ToString("F1") +
-                    " instancing=" + SystemInfo.supportsInstancing + " mesh=" + (_mesh != null) +
-                    " cam=" + (_cam != null) + " bounds=" + _mesh.bounds.size.ToString("F2"));
+                    " scale=" + s0.ToString("F2") + " matAlpha=" + c.a.ToString("F2") +
+                    " matColor=" + ColorUtility.ToHtmlStringRGB(c) + " shader=" + (mat.shader != null ? mat.shader.name : "null") +
+                    " instancing=" + SystemInfo.supportsInstancing + " layer=" + gameObject.layer);
             }
+
+            // Temporary: a plain GameObject at the first unit proves whether the position/camera are right.
+            if (_marker == null)
+            {
+                _marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                _marker.name = "crowdMarker";
+                Destroy(_marker.GetComponent<Collider>());
+                _marker.transform.localScale = Vector3.one * 0.6f;
+                var mr = _marker.GetComponent<MeshRenderer>();
+                if (mr != null) mr.sharedMaterial = new Material(Shader.Find("Unlit/Color")) { color = Color.magenta };
+            }
+            _marker.transform.position = _buffer[0].GetColumn(3);
 
             if (!SystemInfo.supportsInstancing)
             {
