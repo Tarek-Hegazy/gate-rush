@@ -76,6 +76,16 @@ namespace GateRush.Gameplay
             var smr = sun.GetComponent<MeshRenderer>();
             smr.sharedMaterial = Mats.Flat(_t.sunGlow);
             smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            var glow = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            glow.name = "sunGlow";
+            Destroy(glow.GetComponent<Collider>());
+            glow.transform.SetParent(transform, false);
+            glow.transform.localPosition = new Vector3(-10f, 26f, baseZ + 66f);
+            glow.transform.localScale = Vector3.one * 26f;
+            var gmr = glow.GetComponent<MeshRenderer>();
+            gmr.sharedMaterial = Mats.Clear(new Color(_t.sunGlow.r, _t.sunGlow.g, _t.sunGlow.b, 0.22f));
+            gmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         private void BuildGround(float baseZ, float laneHalfWidth)
@@ -102,9 +112,10 @@ namespace GateRush.Gameplay
         private void BuildScenery(float baseZ, float laneHalfWidth)
         {
             Material stone = Mats.Opaque(_t.sandDark, 0.04f);
-            CreatePyramid(new Vector3(-laneHalfWidth - 13f, 0f, baseZ + 4f), 18f, 14f, stone);
-            CreatePyramid(new Vector3(laneHalfWidth + 14f, 0f, baseZ + 12f), 13f, 11f, stone);
-            CreatePyramid(new Vector3(laneHalfWidth + 3f, 0f, baseZ + 32f), 22f, 17f, stone);
+            CreatePyramid(new Vector3(-laneHalfWidth - 12f, 0f, baseZ + 6f), 20f, 15f, stone);
+            CreatePyramid(new Vector3(laneHalfWidth + 13f, 0f, baseZ + 10f), 16f, 13f, stone);
+            CreatePyramid(new Vector3(laneHalfWidth + 4f, 0f, baseZ + 30f), 24f, 18f, stone);
+            CreatePyramid(new Vector3(-laneHalfWidth - 30f, 0f, baseZ + 34f), 26f, 20f, stone);
 
             for (int i = 0; i < 4; i++)
             {
