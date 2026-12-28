@@ -24,6 +24,18 @@ jobs:
         with:
           lfs: true
 
+      - name: Free disk space
+        run: |
+          set -eux
+          sudo rm -rf /usr/share/dotnet || true
+          sudo rm -rf /usr/local/lib/android || true
+          sudo rm -rf /opt/ghc || true
+          sudo rm -rf /opt/hostedtoolcache || true
+          sudo rm -rf /usr/local/share/boost || true
+          sudo rm -rf /usr/share/swift || true
+          sudo apt-get clean
+          df -h /
+
       - name: Cache Unity Library
         uses: actions/cache@v4
         with:
