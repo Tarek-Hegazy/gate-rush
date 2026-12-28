@@ -1,0 +1,27 @@
+name: Apply bundle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack the bundle over the repository
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/bundle && mkdir -p /tmp/bundle
+          unzip -q gate-rush-bundle.zip -d /tmp/bundle
+          rm -rf Assets Packages scripts .github/workflows
+          rsync -a /tmp/bundle/ ./
+          rm -f gate-rush-bundle.zip gate-rush-project.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Full vertical slice: cannon, gates, crowd battle, screens, economy"
+          git push
