@@ -63,7 +63,12 @@ namespace GateRush.Gameplay
             // BakeMesh drops the vertex colour channel; Polyfork models carry their whole
             // palette in COLOR_0, so put it back or the crowd renders as bare skin.
             var src = smr.sharedMesh;
-            if (src != null && src.colors != null && src.colors.Length == baked.vertexCount)
+            if (src != null && src.colors32 != null && src.colors32.Length == baked.vertexCount)
+            {
+                baked.colors32 = src.colors32;
+                Debug.LogError("[GateRush] pose baked with colors32: " + modelPath + " (" + baked.vertexCount + " verts)");
+            }
+            else if (src != null && src.colors != null && src.colors.Length == baked.vertexCount)
             {
                 baked.colors = src.colors;
                 Debug.LogError("[GateRush] pose baked with vertex colours: " + modelPath + " (" + baked.vertexCount + " verts)");
