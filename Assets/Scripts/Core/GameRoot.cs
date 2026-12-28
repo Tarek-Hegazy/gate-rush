@@ -177,13 +177,25 @@ namespace GateRush.Core
 
             Texture2D playerSkin = Resources.Load<Texture2D>("Skins/pharaoh-guard");
             Texture2D enemySkin = Resources.Load<Texture2D>("Skins/pharaoh-enemy");
+            // The unit set decides the models; a new enemy type is a .glb plus a catalog line.
+            var playerSet = GateRush.Data.UnitCatalog.Pharaoh;
+            var enemySet = GateRush.Data.UnitCatalog.ForLevel(LevelNumber);
+            bool playerOk, enemyOk;
+            Mesh[] playerMeshes = GateRush.Data.UnitCatalog.LoadMeshes(playerSet, out playerOk);
+            Mesh[] enemyMeshes = GateRush.Data.UnitCatalog.LoadMeshes(enemySet, out enemyOk);
+            if (playerMeshes.Length > 0) Crowd.PlayerVariants = playerMeshes;
+            if (enemyMeshes.Length > 0) Crowd.EnemyVariants = enemyMeshes;
+
             Material playerMat = playerSkin != null
                 ? Mats.InstancedTextured(Color.white, playerSkin)
                 : Mats.Instanced(Theme.playerBody);
-            Material enemyMat = enemySkin != null
-                ? Mats.InstancedTextured(new Color(1f, 0.92f, 0.9f), enemySkin)
-                : Mats.Instanced(Theme.enemyBody);
-            Debug.LogError("[GateRush] skins: player=" + (playerSkin != null) + " enemy=" + (enemySkin != null));
+            Material enemyMat = enemySet.id == "mummy"
+                ? Mats.Instanced(new Color(0.93f, 0.90f, 0.82f))
+                : enemySkin != null
+                    ? Mats.InstancedTextured(new Color(1f, 0.92f, 0.9f), enemySkin)
+                    : Mats.Instanced(Theme.enemyBody);
+            Debug.LogError("[GateRush] unit sets: player=" + playerSet.id + " (" + playerMeshes.Length + " models) enemy=" +
+                enemySet.id + " (" + enemyMeshes.Length + " models) skins=" + (playerSkin != null) + "/" + (enemySkin != null));
             Crowd.Init(unitMesh, playerMat, enemyMat, Cam);
             Crowd.UniformScale = usingModel ? 0.34f : 1f;
             Debug.LogError("[GateRush] crowd mesh: " + (usingModel ? "character-medium" : "capsule"));

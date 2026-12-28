@@ -12,6 +12,12 @@ namespace GateRush.Gameplay
         private const int Batch = 1023;
 
         private Mesh _mesh;
+
+        /// <summary>Model variants drawn for one army; a unit picks one by index, so a
+        /// mummy level and a pharaoh level share this renderer with no code change.</summary>
+        public Mesh[] Variants;
+        public Mesh[] PlayerVariants;
+        public Mesh[] EnemyVariants;
         private Material _playerMat;
         private Material _enemyMat;
         private Camera _cam;
@@ -31,38 +37,47 @@ namespace GateRush.Gameplay
 
         public void Draw(UnitData[] units, int count, bool player, float time)
         {
-            if (_mesh == null) return;
+            Mesh[] chosen = player ? PlayerVariants : EnemyVariants;
+            Mesh[] meshes = (chosen != null && chosen.Length > 0) ? chosen
+                : (Variants != null && Variants.Length > 0) ? Variants
+                : new[] { _mesh };
+            if (meshes == null || meshes.Length == 0) return;
             Material mat = player ? _playerMat : _enemyMat;
             if (mat == null) return;
 
-            int filled = 0;
-            for (int i = 0; i < count; i++)
+            int n = meshes.Length;
+            for (int v = 0; v < n; v++)
             {
-                if (!units[i].alive) continue;
-
-                float bob = Mathf.Sin(time * 9f + units[i].bobPhase) * 0.06f;
-                float squash = 1f + Mathf.Sin(time * 18f + units[i].bobPhase) * 0.04f;
-                Vector3 p = units[i].pos;
-                p.y += bob;
-
-                Quaternion rot = Quaternion.Euler(7f, 0f, Mathf.Sin(time * 6f + units[i].bobPhase) * 4f);
-                float s = units[i].scale * UniformScale;
-                Vector3 scale = new Vector3(s, s * squash, s);
-                _buffer[filled++] = Matrix4x4.TRS(p, rot, scale);
-
-                if (filled == Batch)
+                if (meshes[v] == null) continue;
+                int filled = 0;
+                for (int i = 0; i < count; i++)
                 {
-                    Flush(mat, filled, player);
-                    filled = 0;
-                }
-            }
+                    if (!units[i].alive) continue;
+                    if (n > 1 && i % n != v) continue;
 
-            if (filled > 0) Flush(mat, filled, player);
+                    float bob = Mathf.Sin(time * 9f + units[i].bobPhase) * 0.06f;
+                    float squash = 1f + Mathf.Sin(time * 18f + units[i].bobPhase) * 0.04f;
+                    Vector3 p = units[i].pos;
+                    p.y += bob;
+
+                    Quaternion rot = Quaternion.Euler(7f, 0f, Mathf.Sin(time * 6f + units[i].bobPhase) * 4f);
+                    float s = units[i].scale * UniformScale;
+                    Vector3 scale = new Vector3(s, s * squash, s);
+                    _buffer[filled++] = Matrix4x4.TRS(p, rot, scale);
+
+                    if (filled == Batch)
+                    {
+                        Flush(mat, filled, player, meshes[v]);
+                        filled = 0;
+                    }
+                }
+                if (filled > 0) Flush(mat, filled, player, meshes[v]);
+            }
         }
 
         private static int _flushes;
 
-        private void Flush(Material mat, int count, bool player)
+        private void Flush(Material mat, int count, bool player, Mesh mesh)
         {
             if (++_flushes % 60 == 1)
             {
@@ -80,7 +95,7 @@ namespace GateRush.Gameplay
             // DrawMeshInstanced it still draws when a build strips the instancing shader variant.
             for (int i = 0; i < count; i++)
             {
-                Graphics.DrawMesh(_mesh, _buffer[i], mat, gameObject.layer, _cam, 0, null,
+                Graphics.DrawMesh(mesh, _buffer[i], mat, gameObject.layer, _cam, 0, null,
                     ShadowCastingMode.On, true);
             }
         }

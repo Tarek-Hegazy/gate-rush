@@ -166,6 +166,16 @@ namespace GateRush.Gameplay
             PropLibrary.Spawn("Characters/character-feminine", transform, new Vector3(laneHalfWidth + 1.9f, 0f, 3.6f), 0.9f, -20f);
             PropLibrary.Spawn("Characters/character-medium", transform, new Vector3(laneHalfWidth + 2.6f, 0f, 5.4f), 0.9f, -35f);
 
+            // Polyfork heroes: rigged humanoids with a spear parented to the right hand bone.
+            HeroGuard.Spawn("Models/Units/pharaoh", transform, new Vector3(-2.6f, 0f, 3.2f), 25f, 1.0f, _t.gold, _t.deepBlue);
+            HeroGuard.Spawn("Models/Units/spear-guard", transform, new Vector3(2.6f, 0f, 3.2f), -25f, 1.0f, _t.gold, _t.royalBlue);
+            HeroGuard.Spawn("Models/Units/spear-guard", transform, new Vector3(-3.4f, 0f, 5.4f), 40f, 1.0f, _t.gold, _t.royalBlue);
+
+            // Polyfork mummies stand guard on the approach: proof the swap pipeline works.
+            PropLibrary.Spawn("Units/mummy", transform, new Vector3(-laneHalfWidth - 1.1f, 0f, 8.5f), 1.0f, 35f);
+            PropLibrary.Spawn("Units/mummy", transform, new Vector3(laneHalfWidth + 1.1f, 0f, 9.5f), 1.0f, -30f);
+            PropLibrary.Spawn("Units/mummy", transform, new Vector3(-laneHalfWidth - 1.6f, 0f, 14f), 1.0f, 15f);
+
             Material obelisk = Mats.Opaque(_t.sandDark, 0.3f);
             Prim(PrimitiveType.Cube, "obeliskL", new Vector3(-laneHalfWidth - 1.6f, 2.2f, 2.4f), new Vector3(0.7f, 4.4f, 0.7f), obelisk, transform);
             Prim(PrimitiveType.Cube, "obeliskR", new Vector3(laneHalfWidth + 1.6f, 2.2f, 2.4f), new Vector3(0.7f, 4.4f, 0.7f), obelisk, transform);
