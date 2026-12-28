@@ -20,6 +20,10 @@ namespace GateRush.Gameplay
         public Mesh[] EnemyVariants;
         public Material[] PlayerVariantMats;
         public Material[] EnemyVariantMats;
+
+        /// <summary>How many walk phases were baked per model; the crowd steps through them
+        /// over time so the army reads as running instead of a frozen pose.</summary>
+        public int PhasesPerModel = 1;
         private Material _playerMat;
         private Material _enemyMat;
         private Camera _cam;
@@ -56,7 +60,13 @@ namespace GateRush.Gameplay
                 for (int i = 0; i < count; i++)
                 {
                     if (!units[i].alive) continue;
-                    if (n > 1 && i % n != v) continue;
+                    int models = PhasesPerModel > 0 ? Mathf.Max(1, n / PhasesPerModel) : n;
+                    int step = PhasesPerModel > 1 ? ((int)(time * 9f)) % PhasesPerModel : 0;
+                    int modelIndex = i % models;
+                    int phase = PhasesPerModel > 1 ? (i / models + step) % PhasesPerModel : 0;
+                    int pick = modelIndex * Mathf.Max(1, PhasesPerModel) + phase;
+                    if (pick >= n) pick = i % n;
+                    if (n > 1 && pick != v) continue;
 
                     float bob = Mathf.Sin(time * 9f + units[i].bobPhase) * 0.06f;
                     float squash = 1f + Mathf.Sin(time * 18f + units[i].bobPhase) * 0.04f;

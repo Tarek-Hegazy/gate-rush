@@ -35,35 +35,59 @@ namespace GateRush.Gameplay
             return null;
         }
 
-        /// <summary>
-        /// Skins the mesh on the CPU in the current pose. Unlike SkinnedMeshRenderer.BakeMesh this
-        /// keeps every other channel (COLOR_0 above all: Polyfork models carry their palette there
-        /// and no texture), which is why the crowd renders coloured instead of bare skin.
-        /// </summary>
-        public static Mesh Bake(string modelPath, float down, float elbow, out Vector3 size)
+        public static Mesh[] BakeWalk(string modelPath, int phases)
         {
-            size = Vector3.one;
             var prefab = Resources.Load<GameObject>(modelPath);
-            if (prefab == null)
-            {
-                Debug.LogError("[GateRush] pose bake: prefab missing " + modelPath);
-                return null;
-            }
+            if (prefab == null || phases <= 0) return new Mesh[0];
 
             var go = Object.Instantiate(prefab);
             go.transform.position = new Vector3(0f, -500f, 0f);
-            PoseArms(go.transform, down, elbow);
-
             var smr = go.GetComponentInChildren<SkinnedMeshRenderer>();
             if (smr == null || smr.sharedMesh == null)
             {
                 Object.Destroy(go);
-                return null;
+                return new Mesh[0];
             }
 
+            AnimationClip walk = null;
+            foreach (var c in Resources.LoadAll<AnimationClip>(modelPath))
+            {
+                if (c == null) continue;
+                string lower = c.name.ToLower();
+                if (lower.Contains("walk") || lower.Contains("run")) { walk = c; break; }
+                if (walk == null) walk = c;
+            }
+
+            var result = new System.Collections.Generic.List<Mesh>();
+            if (walk == null)
+            {
+                Debug.LogError("[GateRush] walk clip missing on " + modelPath);
+                PoseArms(go.transform, 68f, 18f);
+                var one = SkinCurrent(go, smr, modelPath + "#0");
+                if (one != null) result.Add(one);
+            }
+            else
+            {
+                for (int i = 0; i < phases; i++)
+                {
+                    float t = walk.length * i / phases;
+                    walk.SampleAnimation(go, t);
+                    var m = SkinCurrent(go, smr, modelPath + "#" + i);
+                    if (m != null) result.Add(m);
+                }
+                Debug.LogError("[GateRush] walk baked: " + modelPath + " clip=" + walk.name +
+                    " len=" + walk.length.ToString("F2") + " phases=" + result.Count);
+            }
+
+            Object.Destroy(go);
+            return result.ToArray();
+        }
+
+        private static Mesh SkinCurrent(GameObject go, SkinnedMeshRenderer smr, string name)
+        {
             Mesh src = smr.sharedMesh;
             var baked = new Mesh();
-            baked.name = "posed-" + modelPath;
+            baked.name = "posed-" + name;
 
             bool ok = false;
             try
@@ -75,11 +99,7 @@ namespace GateRush.Gameplay
                 Matrix4x4 toLocal = smr.transform.worldToLocalMatrix;
 
                 int n = verts.Length;
-                if (weights == null || weights.Length != n || bones == null || bones.Length == 0)
-                {
-                    Debug.LogError("[GateRush] pose bake: no skin data on " + modelPath);
-                }
-                else
+                if (weights != null && weights.Length == n && bones != null && bones.Length > 0)
                 {
                     var skin = new Matrix4x4[bones.Length];
                     for (int b = 0; b < bones.Length; b++)
@@ -104,15 +124,16 @@ namespace GateRush.Gameplay
                     if (src.colors32 != null && src.colors32.Length == n) baked.colors32 = src.colors32;
                     else if (src.colors != null && src.colors.Length == n) baked.colors = src.colors;
                     if (src.uv != null && src.uv.Length == n) baked.uv = src.uv;
-                    baked.RecalculateNormals();
                     ok = true;
-                    Debug.LogError("[GateRush] pose skinned: " + modelPath + " verts=" + n +
-                        " colors32=" + (src.colors32 != null ? src.colors32.Length : 0));
+                }
+                else
+                {
+                    Debug.LogError("[GateRush] pose bake: no skin data on " + name);
                 }
             }
             catch (System.Exception e)
             {
-                Debug.LogError("[GateRush] pose bake failed on " + modelPath + ": " + e.Message);
+                Debug.LogError("[GateRush] pose bake failed on " + name + ": " + e.Message);
             }
 
             if (!ok)
@@ -120,7 +141,7 @@ namespace GateRush.Gameplay
                 smr.updateWhenOffscreen = true;
                 smr.BakeMesh(baked, true);
                 if (src.colors32 != null && src.colors32.Length == baked.vertexCount) baked.colors32 = src.colors32;
-                Debug.LogError("[GateRush] pose fallback BakeMesh: " + modelPath + " verts=" + baked.vertexCount);
+                Debug.LogError("[GateRush] pose fallback BakeMesh: " + name + " verts=" + baked.vertexCount);
             }
 
             baked.RecalculateBounds();
@@ -134,9 +155,6 @@ namespace GateRush.Gameplay
             baked.vertices = vs;
             baked.RecalculateBounds();
             baked.RecalculateNormals();
-            size = Vector3.one;
-
-            Object.Destroy(go);
             return baked;
         }
     }
