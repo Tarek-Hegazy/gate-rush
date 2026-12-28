@@ -121,21 +121,21 @@ namespace GateRush.Gameplay
             {
                 float side = i % 2 == 0 ? -1f : 1f;
                 Vector3 at = new Vector3(side * (laneHalfWidth + 2.4f), 0f, 6f + i * 6.5f);
-                if (!PlaceProp(i % 2 == 0 ? "DeadTree_1" : "DeadTree_2", at, 3.2f))
+                if (!PlaceProp(i % 2 == 0 ? "DeadTree_1" : "DeadTree_2", at, 0.55f))
                 {
                     CreatePalm(at);
                 }
             }
 
             // CC0 props (Quaternius Stylized Nature) dress the dunes and the temple approach.
-            PlaceProp("Rock_Big_1", new Vector3(-laneHalfWidth - 6.5f, 0f, 9f), 2.4f);
-            PlaceProp("Rock_Medium_1", new Vector3(laneHalfWidth + 6.2f, 0f, 13f), 2.0f);
-            PlaceProp("Bush_Large", new Vector3(-laneHalfWidth - 4.6f, 0f, 15.5f), 1.6f);
-            PlaceProp("Bush_Large", new Vector3(laneHalfWidth + 4.4f, 0f, 7.5f), 1.5f);
-            PlaceProp("Fern_1", new Vector3(-laneHalfWidth - 2.2f, 0f, 3.2f), 1.2f);
-            PlaceProp("Grass_Common_Tall", new Vector3(laneHalfWidth + 2.2f, 0f, 4.4f), 1.1f);
-            PlaceProp("Rock_Big_1", new Vector3(-laneHalfWidth - 11f, 0f, baseZ + 8f), 3.2f);
-            PlaceProp("Rock_Medium_1", new Vector3(laneHalfWidth + 11f, 0f, baseZ + 6f), 2.6f);
+            PlaceProp("Rock_Big_1", new Vector3(-laneHalfWidth - 7.5f, 0f, 9f), 0.5f);
+            PlaceProp("Rock_Medium_1", new Vector3(laneHalfWidth + 7.2f, 0f, 13f), 0.45f);
+            PlaceProp("Bush_Large", new Vector3(-laneHalfWidth - 5.4f, 0f, 15.5f), 0.5f);
+            PlaceProp("Bush_Large", new Vector3(laneHalfWidth + 5.2f, 0f, 7.5f), 0.45f);
+            PlaceProp("Fern_1", new Vector3(-laneHalfWidth - 2.6f, 0f, 3.2f), 0.4f);
+            PlaceProp("Grass_Common_Tall", new Vector3(laneHalfWidth + 2.6f, 0f, 4.4f), 0.35f);
+            PlaceProp("Rock_Big_1", new Vector3(-laneHalfWidth - 12f, 0f, baseZ + 8f), 0.8f);
+            PlaceProp("Rock_Medium_1", new Vector3(laneHalfWidth + 12f, 0f, baseZ + 6f), 0.7f);
 
             for (int i = 0; i < 3; i++)
             {
@@ -176,16 +176,10 @@ namespace GateRush.Gameplay
             go.transform.localScale = Vector3.one * scale;
             go.transform.localRotation = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f);
 
-            // Keep the palette ours: every renderer takes a theme colour instead of the pack's textures.
-            Material bark = Mats.Opaque(_t.sandDark, 0.1f);
-            Material leaf = Mats.Opaque(_t.gateGood, 0.12f);
-            Material stone = Mats.Opaque(_t.laneStoneDark, 0.08f);
-            Material chosen = resourceName.StartsWith("Rock") ? stone
-                : (resourceName.StartsWith("Bush") || resourceName.StartsWith("Fern") || resourceName.StartsWith("Grass")) ? leaf
-                : bark;
+            // The pack's own flat colours read better than one tint per prop; just make sure the
+            // renderers cast shadows like the rest of the diorama.
             foreach (var mr in go.GetComponentsInChildren<MeshRenderer>())
             {
-                mr.sharedMaterial = chosen;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             }
             return true;
