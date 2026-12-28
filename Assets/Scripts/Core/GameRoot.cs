@@ -201,6 +201,10 @@ namespace GateRush.Core
             Mesh[] enemyMeshes = GateRush.Data.UnitCatalog.LoadMeshes(enemySet, out enemyOk, out enemyMats);
             playerMeshes = PoseBake(playerSet, playerMeshes);
             enemyMeshes = PoseBake(enemySet, enemyMeshes);
+            // Polyfork characters are vertex-coloured with no texture, so give the crowd a
+            // shader that actually reads COLOR_0 instead of the model's glTF material.
+            for (int i = 0; i < playerMats.Length; i++) playerMats[i] = Mats.VertexColor();
+            for (int i = 0; i < enemyMats.Length; i++) enemyMats[i] = Mats.VertexColor();
             if (playerMeshes.Length > 0) { Crowd.PlayerVariants = playerMeshes; Crowd.PlayerVariantMats = playerMats; }
             if (enemyMeshes.Length > 0) { Crowd.EnemyVariants = enemyMeshes; Crowd.EnemyVariantMats = enemyMats; }
 

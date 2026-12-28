@@ -91,7 +91,7 @@ namespace GateRush.EditorTools
         private static void EnsureAlwaysIncludedShaders()
         {
             var wanted = new[] { "Standard", "Sprites/Default", "Unlit/Color", "Unlit/Texture", "Particles/Standard Unlit",
-                "Shader Graphs/glTF-pbrMetallicRoughness", "Shader Graphs/glTF-pbrSpecularGlossiness" };
+                "Shader Graphs/glTF-pbrMetallicRoughness", "Shader Graphs/glTF-pbrSpecularGlossiness", "GateRush/VertexLitColor" };
             var graphics = AssetDatabase.LoadAssetAtPath<GraphicsSettings>("ProjectSettings/GraphicsSettings.asset");
             if (graphics == null) return;
 

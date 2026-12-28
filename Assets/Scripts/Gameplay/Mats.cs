@@ -99,6 +99,17 @@ namespace GateRush.Gameplay
             return m;
         }
 
+        /// <summary>Lit material that multiplies albedo by the mesh's vertex colours.
+        /// Polyfork characters carry their whole palette in COLOR_0, with no texture.</summary>
+        public static Material VertexColor(float smoothness = 0.08f)
+        {
+            var shader = Shader.Find("GateRush/VertexLitColor");
+            Material m = shader != null ? new Material(shader) : Opaque(Color.white, smoothness);
+            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smoothness);
+            m.enableInstancing = true;
+            return m;
+        }
+
         public static Material Instanced(Color color)
         {
             Material m = Opaque(color, 0.18f);
