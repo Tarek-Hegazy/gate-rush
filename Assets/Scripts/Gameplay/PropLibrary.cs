@@ -46,7 +46,12 @@ namespace GateRush.Gameplay
             foreach (string name in Props) Load("Models/" + name);
             foreach (string name in Characters) Load("Models/" + name);
 
-            Debug.LogError("[GateRush] models loaded: " + Prefabs.Count + "/" + (Props.Length + Characters.Length));
+            // Diagnostics: what the importer actually produced under Resources/Models.
+            var found = Resources.LoadAll<GameObject>("Models");
+            var names = new List<string>();
+            foreach (var go in found) names.Add(go.name);
+            Debug.LogError("[GateRush] models loaded: " + Prefabs.Count + "/" + (Props.Length + Characters.Length) +
+                " | Resources/Models GameObjects: " + found.Length + " [" + string.Join(", ", names) + "]");
         }
 
         private static void Load(string resourcePath)
