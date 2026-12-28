@@ -46,9 +46,9 @@ namespace GateRush.Gameplay
             for (int y = 0; y < 256; y++)
             {
                 float t = y / 255f;
-                Color c = t < 0.42f
-                    ? Color.Lerp(_t.sand * 1.06f, _t.skyBottom, Mathf.Pow(t / 0.42f, 0.7f))
-                    : Color.Lerp(_t.skyBottom, _t.skyTop, Mathf.Pow((t - 0.42f) / 0.58f, 1.25f));
+                Color c = t < 0.16f
+                    ? Color.Lerp(_t.sand * 1.02f, _t.skyBottom, Mathf.Pow(t / 0.16f, 0.6f))
+                    : Color.Lerp(_t.skyBottom, _t.skyTop, Mathf.Pow((t - 0.16f) / 0.84f, 0.9f));
                 tex.SetPixel(0, y, c);
                 tex.SetPixel(1, y, c);
             }
@@ -158,8 +158,7 @@ namespace GateRush.Gameplay
             PropLibrary.Spawn("building-small-a", transform, new Vector3(-7.5f, 0f, baseZ + 12f), 2.2f, 18f);
             PropLibrary.Spawn("building-small-b", transform, new Vector3(7.8f, 0f, baseZ + 14f), 2.4f, -22f);
             PropLibrary.Spawn("building-small-a", transform, new Vector3(-1.5f, 0f, baseZ + 22f), 2.8f, 8f);
-            PropLibrary.Spawn("grass-trees", transform, new Vector3(laneHalfWidth + 9.5f, 0f, baseZ + 6f), 1.6f, 0f);
-            PropLibrary.Spawn("grass-trees", transform, new Vector3(-laneHalfWidth - 10f, 0f, baseZ + 4f), 1.5f, 0f);
+
 
             // A few characters from the retro pack stand guard at the cannon, facing up the lane.
             PropLibrary.Spawn("Characters/character-large", transform, new Vector3(-laneHalfWidth - 1.9f, 0f, 3.4f), 0.9f, 20f);
