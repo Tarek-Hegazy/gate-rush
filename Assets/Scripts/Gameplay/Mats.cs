@@ -46,9 +46,25 @@ namespace GateRush.Gameplay
             }
         }
 
+        private static Material _template;
+
+        /// <summary>
+        /// A material asset kept in Resources so its shader is always packed into the build.
+        /// Without it a WebGL build strips Standard and falls back to a shader that cannot instance.
+        /// </summary>
+        private static Material Template
+        {
+            get
+            {
+                if (_template == null) _template = Resources.Load<Material>("Mats/Solid");
+                return _template;
+            }
+        }
+
         public static Material Opaque(Color color, float smoothness)
         {
-            var m = new Material(Standard) { color = color };
+            var m = Template != null ? new Material(Template) : new Material(Standard);
+            m.color = color;
             if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smoothness);
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
             return m;
@@ -73,6 +89,14 @@ namespace GateRush.Gameplay
         {
             Material m = Opaque(color, 0.18f);
             m.enableInstancing = true;
+            // A shader without instancing support (the Legacy fallback) silently draws nothing with
+            // DrawMeshInstanced, so ask for the capability and let the crowd renderer fall back.
+            m.enableInstancing = true;
+            if (!m.enableInstancing)
+            {
+                Debug.LogWarning("[GateRush] shader '" + (m.shader != null ? m.shader.name : "null") +
+                    "' has no GPU instancing; crowd will use per-unit DrawMesh.");
+            }
             return m;
         }
     }

@@ -85,7 +85,7 @@ namespace GateRush.Gameplay
             }
             _marker.transform.position = _buffer[0].GetColumn(3);
 
-            if (!SystemInfo.supportsInstancing)
+            if (!SystemInfo.supportsInstancing || !mat.enableInstancing)
             {
                 // Fallback for platforms without instancing: one draw per unit still beats a GameObject each.
                 for (int i = 0; i < count; i++)

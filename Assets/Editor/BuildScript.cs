@@ -84,10 +84,67 @@ namespace GateRush.EditorTools
             Report(report);
         }
 
+        /// <summary>
+        /// The built-in Standard shader is only packed when something references it. A WebGL build
+        /// that strips it falls back to Legacy Diffuse, which cannot instance the crowd at all.
+        /// </summary>
+        private static void EnsureAlwaysIncludedShaders()
+        {
+            var wanted = new[] { "Standard", "Sprites/Default", "Unlit/Color", "Unlit/Texture", "Particles/Standard Unlit" };
+            var graphics = AssetDatabase.LoadAssetAtPath<GraphicsSettings>("ProjectSettings/GraphicsSettings.asset");
+            if (graphics == null) return;
+
+            var so = new SerializedObject(graphics);
+            SerializedProperty list = so.FindProperty("m_AlwaysIncludedShaders");
+            if (list == null) return;
+
+            foreach (string name in wanted)
+            {
+                Shader shader = Shader.Find(name);
+                if (shader == null) continue;
+                bool present = false;
+                for (int i = 0; i < list.arraySize; i++)
+                {
+                    if (list.GetArrayElementAtIndex(i).objectReferenceValue == shader) { present = true; break; }
+                }
+                if (present) continue;
+                list.InsertArrayElementAtIndex(list.arraySize);
+                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = shader;
+            }
+            so.ApplyModifiedProperties();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Creates Resources/Mats/Solid so a Standard-shader material ships with the build and the
+        /// crowd can keep GPU instancing instead of the Legacy fallback that draws nothing.
+        /// </summary>
+        private static void EnsureMaterialTemplates()
+        {
+            const string dir = "Assets/Resources/Mats";
+            const string path = dir + "/Solid.mat";
+            if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) return;
+
+            Shader shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) return;
+
+            if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
+            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/Resources", "Mats");
+
+            var mat = new Material(shader) { name = "Solid" };
+            mat.enableInstancing = true;
+            mat.SetFloat("_Glossiness", 0.15f);
+            AssetDatabase.CreateAsset(mat, path);
+            AssetDatabase.SaveAssets();
+        }
+
         [MenuItem("Gate Rush/Prepare project assets")]
         public static void PrepareProject()
         {
             GraphicsSettings.defaultRenderPipeline = null;
+            EnsureAlwaysIncludedShaders();
+            EnsureMaterialTemplates();
             QualitySettings.renderPipeline = null;
             QualitySettings.antiAliasing = 2;
             QualitySettings.vSyncCount = 0;
