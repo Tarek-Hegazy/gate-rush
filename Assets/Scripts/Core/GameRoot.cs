@@ -160,24 +160,6 @@ namespace GateRush.Core
             World.Build(Theme, Tuning.baseZ, Tuning.laneHalfWidth);
         }
 
-        /// <summary>Bakes each model's arms-down stance into a static mesh so the crowd
-        /// draws marching soldiers, not T-poses, while keeping one DrawMesh per unit.</summary>
-        private const int WalkPhases = 6;
-
-        /// <summary>Bakes each model's walk clip into a handful of static poses the crowd cycles
-        /// through, so 200 units animate with plain DrawMesh and no Animator per unit.</summary>
-        private static Mesh[] PoseBake(GateRush.Data.UnitCatalog.UnitSet set, Mesh[] fallback)
-        {
-            if (set == null || set.models == null) return fallback;
-            var baked = new System.Collections.Generic.List<Mesh>();
-            foreach (var path in set.models)
-            {
-                var phases = PoseBaker.BakeWalk(path, WalkPhases);
-                if (phases != null && phases.Length > 0) baked.AddRange(phases);
-            }
-            return baked.Count > 0 ? baked.ToArray() : fallback;
-        }
-
         private void BuildGameplay()
         {
             var crowdGo = new GameObject("Crowd");
@@ -202,15 +184,15 @@ namespace GateRush.Core
             Material[] playerMats, enemyMats;
             Mesh[] playerMeshes = GateRush.Data.UnitCatalog.LoadMeshes(playerSet, out playerOk, out playerMats);
             Mesh[] enemyMeshes = GateRush.Data.UnitCatalog.LoadMeshes(enemySet, out enemyOk, out enemyMats);
-            playerMeshes = PoseBake(playerSet, playerMeshes);
-            enemyMeshes = PoseBake(enemySet, enemyMeshes);
+            Crowd.SkinnedModels = playerSet.models;
+            Crowd.EnemySkinnedModels = enemySet.models;
+            Crowd.SkinnedCount = 48;
             // Polyfork characters are vertex-coloured with no texture, so give the crowd a
             // shader that actually reads COLOR_0 instead of the model's glTF material.
             playerMats = new Material[Mathf.Max(1, playerMeshes.Length)];
             for (int i = 0; i < playerMats.Length; i++) playerMats[i] = Mats.VertexColor();
             enemyMats = new Material[Mathf.Max(1, enemyMeshes.Length)];
             for (int i = 0; i < enemyMats.Length; i++) enemyMats[i] = Mats.VertexColor();
-            Crowd.PhasesPerModel = WalkPhases;
             if (playerMeshes.Length > 0) { Crowd.PlayerVariants = playerMeshes; Crowd.PlayerVariantMats = playerMats; }
             if (enemyMeshes.Length > 0) { Crowd.EnemyVariants = enemyMeshes; Crowd.EnemyVariantMats = enemyMats; }
 

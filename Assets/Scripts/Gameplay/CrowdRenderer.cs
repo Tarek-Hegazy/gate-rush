@@ -24,6 +24,19 @@ namespace GateRush.Gameplay
         /// <summary>How many walk phases were baked per model; the crowd steps through them
         /// over time so the army reads as running instead of a frozen pose.</summary>
         public int PhasesPerModel = 1;
+
+        /// <summary>Prefab paths for real skinned clones: the nearest units get a live
+        /// SkinnedMeshRenderer with its walk clip playing, the rest stay instanced.</summary>
+        public string[] SkinnedModels;
+        public string[] EnemySkinnedModels;
+        public int SkinnedCount;
+
+        private readonly System.Collections.Generic.List<SkinnedMeshRenderer> _skinnedPlayer =
+            new System.Collections.Generic.List<SkinnedMeshRenderer>();
+        private readonly System.Collections.Generic.List<SkinnedMeshRenderer> _skinnedEnemy =
+            new System.Collections.Generic.List<SkinnedMeshRenderer>();
+        private bool _skinnedReadyPlayer;
+        private bool _skinnedReadyEnemy;
         private Material _playerMat;
         private Material _enemyMat;
         private Camera _cam;
@@ -41,8 +54,73 @@ namespace GateRush.Gameplay
             _cam = cam;
         }
 
+        private System.Collections.Generic.List<SkinnedMeshRenderer> SkinnedList(bool player)
+        {
+            return player ? _skinnedPlayer : _skinnedEnemy;
+        }
+
+        private void EnsureSkinned(bool player)
+        {
+            if (player ? _skinnedReadyPlayer : _skinnedReadyEnemy) return;
+            if (player) _skinnedReadyPlayer = true; else _skinnedReadyEnemy = true;
+
+            string[] paths = player ? SkinnedModels : EnemySkinnedModels;
+            if (paths == null || paths.Length == 0 || SkinnedCount <= 0) return;
+
+            var list = SkinnedList(player);
+            for (int i = 0; i < SkinnedCount; i++)
+            {
+                string path = paths[i % paths.Length];
+                var prefab = Resources.Load<GameObject>(path);
+                if (prefab == null) continue;
+                var go = Object.Instantiate(prefab, transform);
+                go.name = "unit-skinned-" + (player ? "p" : "e") + i;
+                go.transform.localScale = Vector3.one * 0.42f;
+                var anim = go.GetComponent<Animation>();
+                if (anim == null) anim = go.AddComponent<Animation>();
+                AnimationClip walk = null;
+                foreach (var c in Resources.LoadAll<AnimationClip>(path))
+                {
+                    if (c == null) continue;
+                    string lower = c.name.ToLower();
+                    if (lower.Contains("walk") || lower.Contains("run")) { walk = c; break; }
+                }
+                if (walk != null)
+                {
+                    anim.AddClip(walk, "walk");
+                    anim.wrapMode = WrapMode.Loop;
+                    anim.Play("walk");
+                }
+                var smr = go.GetComponentInChildren<SkinnedMeshRenderer>();
+                if (smr != null) list.Add(smr);
+            }
+            Debug.LogError("[GateRush] skinned crowd " + (player ? "player" : "enemy") + ": " + list.Count + " clones");
+        }
+
         public void Draw(UnitData[] units, int count, bool player, float time)
         {
+            EnsureSkinned(player);
+            var skinned = SkinnedList(player);
+            int skinnedUsed = 0;
+            if (skinned.Count > 0)
+            {
+                for (int i = 0; i < count && skinnedUsed < skinned.Count; i++)
+                {
+                    if (!units[i].alive) continue;
+                    var smr = skinned[skinnedUsed];
+                    if (smr != null)
+                    {
+                        smr.transform.position = units[i].pos;
+                        smr.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                        smr.enabled = true;
+                    }
+                    skinnedUsed++;
+                }
+                for (int k = skinnedUsed; k < skinned.Count; k++)
+                {
+                    if (skinned[k] != null) skinned[k].enabled = false;
+                }
+            }
             Mesh[] chosen = player ? PlayerVariants : EnemyVariants;
             Mesh[] meshes = (chosen != null && chosen.Length > 0) ? chosen
                 : (Variants != null && Variants.Length > 0) ? Variants
@@ -60,6 +138,7 @@ namespace GateRush.Gameplay
                 for (int i = 0; i < count; i++)
                 {
                     if (!units[i].alive) continue;
+                    if (i < skinnedUsed) continue;
                     int models = PhasesPerModel > 0 ? Mathf.Max(1, n / PhasesPerModel) : n;
                     int step = PhasesPerModel > 1 ? ((int)(time * 9f)) % PhasesPerModel : 0;
                     int modelIndex = i % models;
