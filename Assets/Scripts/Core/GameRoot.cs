@@ -186,7 +186,7 @@ namespace GateRush.Core
             Mesh[] enemyMeshes = GateRush.Data.UnitCatalog.LoadMeshes(enemySet, out enemyOk, out enemyMats);
             Crowd.SkinnedModels = playerSet.models;
             Crowd.EnemySkinnedModels = enemySet.models;
-            Crowd.SkinnedCount = 48;
+            Crowd.SkinnedCount = 96;
             // Polyfork characters are vertex-coloured with no texture, so give the crowd a
             // shader that actually reads COLOR_0 instead of the model's glTF material.
             playerMats = new Material[Mathf.Max(1, playerMeshes.Length)];
