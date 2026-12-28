@@ -68,6 +68,7 @@ namespace GateRush.EditorTools
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.WebGL, ScriptingImplementation.IL2CPP);
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
             PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.template = "PROJECT:GateRush";
 
             Directory.CreateDirectory(WebGlOut);
             BuildPlayerOptions options = new BuildPlayerOptions

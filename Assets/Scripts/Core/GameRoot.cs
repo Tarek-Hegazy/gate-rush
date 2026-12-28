@@ -86,8 +86,15 @@ namespace GateRush.Core
 
             _capture = DetectCapture();
             _captureMode = !string.IsNullOrEmpty(_capture);
-            if (!_captureMode) GoSplash();
-            else EnterCapture(_capture);
+            if (!_captureMode)
+            {
+                GoSplash();
+                ShowDebugUrl();
+            }
+            else
+            {
+                EnterCapture(_capture);
+            }
         }
 
         private void BuildCamera()
@@ -492,6 +499,14 @@ namespace GateRush.Core
         }
 
         // ---------- screenshot mode ----------
+
+        private void ShowDebugUrl()
+        {
+            if (string.IsNullOrEmpty(Application.absoluteURL)) return;
+            Text label = UIFactory.Label(Canvas.transform, "URL: " + Application.absoluteURL, 22, new Color(1f, 0.3f, 0.3f, 1f), TextAnchor.UpperLeft, true);
+            UIFactory.At(label.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(10f, -10f), new Vector2(1000f, 40f));
+            label.transform.SetAsLastSibling();
+        }
 
         private static string DetectCapture()
         {

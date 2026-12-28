@@ -35,7 +35,7 @@ for (const screen of screens) {
     .waitForFunction(() => !!document.querySelector('#unity-canvas'), null, { timeout: 120000 })
     .catch(() => console.log(`[shoot] ${screen}: canvas not found`));
 
-  await page.waitForTimeout(16000);
+  await page.waitForTimeout(25000);
   await page.screenshot({ path: `shots/${screen}.png` });
   console.log(`[shoot] captured ${screen}${errors.length ? ' errors: ' + errors.slice(0, 3).join(' | ') : ''}`);
   await page.close();

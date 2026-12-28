@@ -58,7 +58,7 @@ namespace GateRush.UI
                     float dx = Mathf.Max(0f, Mathf.Max(radius - x, x - (size - 1 - radius)));
                     float dy = Mathf.Max(0f, Mathf.Max(radius - y, y - (size - 1 - radius)));
                     float d = Mathf.Sqrt(dx * dx + dy * dy);
-                    float inside = Mathf.Clamp01(radius - d + 0.5f);
+                    float inside = radius <= 0 ? 1f : Mathf.Clamp01(radius - d + 0.5f);
                     float depth = radius - d;
 
                     Color c = fill;

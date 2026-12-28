@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+      #unity-canvas { width: 100vw; height: 100vh; display: block; background: #1B3F7A; }
+      #unity-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 60%; }
+      #unity-progress-bar-empty { width: 100%; height: 14px; background: #12294f; border-radius: 7px; overflow: hidden; }
+      #unity-progress-bar-full { width: 0%; height: 100%; background: #F2C14E; }
+      #unity-warning { position: absolute; left: 0; top: 0; right: 0; padding: 8px; display: none; background: #a33; color: #fff; font: 14px sans-serif; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="unity-loading-bar">
+      <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+    </div>
+    <div id="unity-warning"></div>
+    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var progressBarFull = document.querySelector("#unity-progress-bar-full");
+      var loadingBar = document.querySelector("#unity-loading-bar");
+
+      function resize() {
+        var w = window.innerWidth || 1080;
+        var h = window.innerHeight || 1920;
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      createUnityInstance(canvas, {
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "{{{ COMPANY_NAME }}}",
+        productName: "{{{ PRODUCT_NAME }}}",
+        productVersion: "{{{ PRODUCT_VERSION }}}",
+        devicePixelRatio: 1
+      }, function (progress) {
+        progressBarFull.style.width = (100 * progress) + "%";
+      }).then(function (unityInstance) {
+        loadingBar.style.display = "none";
+        window.unityInstance = unityInstance;
+      }).catch(function (message) {
+        var el = document.querySelector("#unity-warning");
+        el.style.display = "block";
+        el.innerHTML = message;
+      });
+    </script>
+  </body>
+</html>
