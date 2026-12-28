@@ -23,6 +23,7 @@ namespace GateRush.Gameplay
             public Transform root;
             public Transform panel;
             public Text label;
+            public GameObject labelGo;
             public float pulse;
         }
 
@@ -119,6 +120,9 @@ namespace GateRush.Gameplay
             for (int i = 0; i < _gates.Count; i++)
             {
                 if (_gates[i].root != null) Destroy(_gates[i].root.gameObject);
+                // The number is UI, so it does not die with the gate root: destroy it by hand or
+                // every restart leaves another copy floating over the field.
+                if (_gates[i].labelGo != null) Destroy(_gates[i].labelGo);
             }
             _gates.Clear();
 
@@ -196,8 +200,13 @@ namespace GateRush.Gameplay
             var wl = labelGo.AddComponent<WorldLabel>();
             wl.cam = Cam;
             wl.worldPosition = new Vector3(g.x, 0f, g.z);
-            wl.worldOffset = new Vector3(0f, 1.25f, 0f);
+            // Sit the number on the middle of the panel and scale it with distance, so it reads as
+            // paint on the gate instead of a screen-space digit hovering over the lane.
+            wl.worldOffset = new Vector3(0f, 1.15f, 0f);
+            wl.worldHeight = 1.0f;
+            wl.referenceHeight = text.fontSize;
             g.label = text;
+            g.labelGo = labelGo;
         }
 
         private void BuildBar(Transform parent, Vector3 localPos, float width, Color color)
@@ -353,7 +362,7 @@ namespace GateRush.Gameplay
                 int extra = Mathf.RoundToInt(gate.mult) - 1;
                 if (Fx != null)
                 {
-                    Fx.Float(at, "\u00D7" + Mathf.RoundToInt(gate.mult), Theme.gateGood, 46, 1.3f);
+                    // No floating multiplier per unit: the gate's own panel carries the number.
                     Fx.Burst(at, Theme.gateGood, 5, 1.8f);
                 }
                 for (int k = 0; k < extra; k++)
@@ -366,7 +375,6 @@ namespace GateRush.Gameplay
                 int loss = Mathf.RoundToInt(-gate.mult);
                 if (Fx != null)
                 {
-                    Fx.Float(at, "-" + loss, Theme.gateBad, 46, 1.3f);
                     Fx.Burst(at, Theme.gateBad, 6, 2.2f);
                     Fx.Shake(0.05f, 0.18f);
                 }

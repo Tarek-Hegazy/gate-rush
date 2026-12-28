@@ -139,11 +139,15 @@ namespace GateRush.Gameplay
             {
                 float side = i % 2 == 0 ? -1f : 1f;
                 Vector3 at = new Vector3(side * (laneHalfWidth + 2.4f), 0f, 6f + i * 6.5f);
-                if (PropLibrary.Spawn(i % 2 == 0 ? "column" : "column-damaged", transform, at, 1.5f, i * 35f) == null)
-                {
-                    CreatePalm(at);
-                }
+                PropLibrary.Spawn(i % 2 == 0 ? "column" : "column-damaged", transform, at, 1.5f, i * 35f);
             }
+
+            // Palms sit in the background only: crowns that hang over the lane used to read as
+            // green patches stuck on the gate panels.
+            CreatePalm(new Vector3(-laneHalfWidth - 6.5f, 0f, baseZ + 4f));
+            CreatePalm(new Vector3(laneHalfWidth + 7.5f, 0f, baseZ + 7f));
+            CreatePalm(new Vector3(-laneHalfWidth - 10f, 0f, baseZ + 12f));
+            CreatePalm(new Vector3(laneHalfWidth + 11f, 0f, baseZ + 15f));
 
             // CC0 Kenney models dress the approach: columns, a statue, banners and the enemy city.
             PropLibrary.Spawn("column", transform, new Vector3(-laneHalfWidth - 3.2f, 0f, 12f), 1.6f, 0f);
@@ -249,30 +253,99 @@ namespace GateRush.Gameplay
             }
 
             // --- gateway between the towers ---
-            Prim(PrimitiveType.Cube, "doorRecess", new Vector3(0f, 2.3f, -2.3f), new Vector3(3.2f, 4.6f, 0.4f), blue, root);
-            // inner dark doorway so the gate reads as an opening, not a flat blue panel
-            Prim(PrimitiveType.Cube, "doorInner", new Vector3(0f, 2.15f, -2.42f), new Vector3(2.5f, 4.2f, 0.12f), Mats.Opaque(new Color(0.05f, 0.07f, 0.16f), 0.2f), root);
+            Prim(PrimitiveType.Cube, "doorRecess", new Vector3(0f, 2.3f, -2.3f), new Vector3(3.4f, 4.8f, 0.4f), blue, root);
+            // dark interior behind the leaves so the gateway reads as an opening, not a flat panel
+            Prim(PrimitiveType.Cube, "doorInner", new Vector3(0f, 2.2f, -2.56f), new Vector3(2.9f, 4.5f, 0.1f), Mats.Opaque(new Color(0.04f, 0.05f, 0.12f), 0.15f), root);
             Prim(PrimitiveType.Cube, "doorStep1", new Vector3(0f, 0.12f, -2.9f), new Vector3(3.6f, 0.24f, 0.9f), wallLight, root);
             Prim(PrimitiveType.Cube, "doorStep2", new Vector3(0f, 0.36f, -2.62f), new Vector3(3.3f, 0.24f, 0.6f), wall, root);
-            Prim(PrimitiveType.Cube, "doorJambL", new Vector3(-1.42f, 2.2f, -2.46f), new Vector3(0.28f, 4.3f, 0.2f), goldLight, root);
-            Prim(PrimitiveType.Cube, "doorJambR", new Vector3(1.42f, 2.2f, -2.46f), new Vector3(0.28f, 4.3f, 0.2f), goldLight, root);
-            for (int d = 0; d < 4; d++)
+
+            // --- two gold-studded door leaves, ajar so the dark interior shows between them ---
+            for (int side = -1; side <= 1; side += 2)
             {
-                Prim(PrimitiveType.Cube, "doorGlyph", new Vector3(-1.42f, 0.8f + d * 0.9f, -2.58f), new Vector3(0.16f, 0.3f, 0.05f), blue, root);
-                Prim(PrimitiveType.Cube, "doorGlyph", new Vector3(1.42f, 0.8f + d * 0.9f, -2.58f), new Vector3(0.16f, 0.3f, 0.05f), blue, root);
+                float leafX = side * 0.8f;
+                GameObject leaf = Prim(PrimitiveType.Cube, "doorLeaf", new Vector3(leafX, 2.25f, -2.62f), new Vector3(1.26f, 4.35f, 0.12f), blueLight, root);
+                leaf.transform.localRotation = Quaternion.Euler(0f, side * -9f, 0f);
+                GameObject leafTrim = Prim(PrimitiveType.Cube, "doorLeafTrim", new Vector3(leafX, 4.32f, -2.66f), new Vector3(1.3f, 0.16f, 0.08f), goldLight, root);
+                leafTrim.transform.localRotation = Quaternion.Euler(0f, side * -9f, 0f);
+                GameObject leafBase = Prim(PrimitiveType.Cube, "doorLeafBase", new Vector3(leafX, 0.28f, -2.66f), new Vector3(1.3f, 0.22f, 0.08f), goldLight, root);
+                leafBase.transform.localRotation = Quaternion.Euler(0f, side * -9f, 0f);
+                for (int row = 0; row < 4; row++)
+                {
+                    for (int col = -1; col <= 1; col += 2)
+                    {
+                        Prim(PrimitiveType.Cube, "doorStud", new Vector3(leafX + col * 0.32f, 0.9f + row * 0.9f, -2.69f), new Vector3(0.12f, 0.12f, 0.06f), goldMat, root);
+                    }
+                }
+                GameObject ring = Prim(PrimitiveType.Cylinder, "doorRing", new Vector3(leafX - side * 0.42f, 2.15f, -2.7f), new Vector3(0.34f, 0.04f, 0.34f), goldLight, root);
+                ring.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             }
+
             Prim(PrimitiveType.Cube, "doorFrameL", new Vector3(-1.75f, 2.3f, -2.42f), new Vector3(0.3f, 4.8f, 0.3f), goldMat, root);
             Prim(PrimitiveType.Cube, "doorFrameR", new Vector3(1.75f, 2.3f, -2.42f), new Vector3(0.3f, 4.8f, 0.3f), goldMat, root);
             Prim(PrimitiveType.Cube, "lintel", new Vector3(0f, 4.85f, -2.42f), new Vector3(3.9f, 0.5f, 0.34f), goldLight, root);
             Prim(PrimitiveType.Cube, "lintelBand", new Vector3(0f, 5.25f, -2.4f), new Vector3(4.1f, 0.4f, 0.3f), blue, root);
-
-            // scarab emblem over the door
-            Prim(PrimitiveType.Sphere, "scarabBody", new Vector3(0f, 5.95f, -2.5f), new Vector3(0.8f, 0.6f, 0.3f), goldLight, root);
-            Prim(PrimitiveType.Sphere, "scarabHead", new Vector3(0f, 6.25f, -2.52f), new Vector3(0.34f, 0.26f, 0.26f), goldMat, root);
-            for (int l = -1; l <= 1; l += 2)
+            for (int d = 0; d < 5; d++)
             {
-                GameObject leg = Prim(PrimitiveType.Cube, "scarabLeg", new Vector3(l * 0.42f, 5.9f, -2.52f), new Vector3(0.5f, 0.1f, 0.08f), goldMat, root);
-                leg.transform.localRotation = Quaternion.Euler(0f, 0f, l * 25f);
+                Prim(PrimitiveType.Cube, "lintelGlyph", new Vector3(-1.6f + d * 0.8f, 5.25f, -2.56f), new Vector3(0.3f, 0.22f, 0.05f), goldMat, root);
+            }
+
+            // --- winged sun disc over the doorway ---
+            Prim(PrimitiveType.Sphere, "sunDisc", new Vector3(0f, 6.35f, -2.5f), new Vector3(1.05f, 1.05f, 0.2f), goldLight, root);
+            GameObject discRing = Prim(PrimitiveType.Cylinder, "sunDiscRing", new Vector3(0f, 6.35f, -2.58f), new Vector3(1.34f, 0.05f, 1.34f), goldMat, root);
+            discRing.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int w = 0; w < 3; w++)
+                {
+                    GameObject feather = Prim(PrimitiveType.Cube, "wingFeather",
+                        new Vector3(side * (1.15f + w * 0.5f), 6.32f - w * 0.1f, -2.54f),
+                        new Vector3(0.5f, 0.34f - w * 0.06f, 0.1f), w == 1 ? blue : goldMat, root);
+                    feather.transform.localRotation = Quaternion.Euler(0f, 0f, side * (-7f - w * 5f));
+                }
+            }
+            Prim(PrimitiveType.Capsule, "uraeus", new Vector3(0f, 5.72f, -2.6f), new Vector3(0.24f, 0.22f, 0.16f), goldMat, root);
+
+            // --- braziers flanking the door ---
+            Texture2D glowTex = RadialGlow(128, 2.6f);
+            Material glowMat = new Material(Shader.Find("Sprites/Default"));
+            glowMat.mainTexture = glowTex;
+            glowMat.color = new Color(1f, 0.72f, 0.34f, 0.9f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float bx = side * 2.6f;
+                Prim(PrimitiveType.Cylinder, "brazierStem", new Vector3(bx, 1.25f, -2.95f), new Vector3(0.13f, 1.25f, 0.13f), goldMat, root);
+                Prim(PrimitiveType.Cylinder, "brazierBowl", new Vector3(bx, 2.62f, -2.95f), new Vector3(0.62f, 0.18f, 0.62f), goldLight, root);
+                Prim(PrimitiveType.Sphere, "brazierFlame", new Vector3(bx, 2.9f, -2.95f), new Vector3(0.3f, 0.5f, 0.3f), Mats.Flat(new Color(1f, 0.78f, 0.35f)), root);
+                GameObject halo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                halo.name = "brazierHalo";
+                Destroy(halo.GetComponent<Collider>());
+                halo.transform.SetParent(root, false);
+                halo.transform.localPosition = new Vector3(bx, 2.95f, -3.02f);
+                halo.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                halo.transform.localScale = Vector3.one * 1.7f;
+                var haloMr = halo.GetComponent<MeshRenderer>();
+                haloMr.sharedMaterial = glowMat;
+                haloMr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+
+            // --- painted bands and pilasters on the tower faces ---
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float tx = side * 3.9f;
+                Prim(PrimitiveType.Cube, "towerBandOuter", new Vector3(tx + side * 1.92f, 3.9f, -2.14f), new Vector3(0.22f, 7.0f, 0.1f), blue, root);
+                Prim(PrimitiveType.Cube, "towerBandInner", new Vector3(tx - side * 1.92f, 3.9f, -2.14f), new Vector3(0.22f, 7.0f, 0.1f), blue, root);
+                Prim(PrimitiveType.Cube, "towerPilaster", new Vector3(tx, 3.9f, -2.13f), new Vector3(0.16f, 7.0f, 0.08f), goldMat, root);
+                for (int b = 0; b < 3; b++)
+                {
+                    Prim(PrimitiveType.Cube, "towerStripe", new Vector3(tx, 6.2f + b * 0.42f, -2.13f), new Vector3(3.5f, 0.16f, 0.08f), b % 2 == 0 ? blue : goldMat, root);
+                }
+            }
+
+            // --- processional ramp up to the threshold ---
+            for (int i = 0; i < 3; i++)
+            {
+                Prim(PrimitiveType.Cube, "rampStep", new Vector3(0f, 0.08f + i * 0.11f, -3.45f - i * 0.5f),
+                    new Vector3(3.9f - i * 0.35f, 0.16f, 0.55f), i % 2 == 0 ? wallLight : wall, root);
             }
 
             // --- flanking obelisks ---
@@ -298,8 +371,7 @@ namespace GateRush.Gameplay
                 Prim(PrimitiveType.Cube, "cobra", new Vector3(cx, 3.5f, -3.02f), new Vector3(0.16f, 0.2f, 0.16f), goldMat, root);
             }
 
-            // --- the enemy base hit box sits on the gate ---
-            Prim(PrimitiveType.Cube, "gatePlate", new Vector3(0f, 2.3f, -2.55f), new Vector3(2.4f, 3.4f, 0.1f), blueLight, root);
+            // --- the enemy base hit box is code-side; nothing flat covers the doorway ---
         }
 
         private void CreatePalm(Vector3 pos)
