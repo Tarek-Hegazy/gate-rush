@@ -60,6 +60,20 @@ namespace GateRush.Gameplay
 
             // Normalise: 1 unit tall with the feet on y = 0, so every model of any source
             // size stands the same height in the lane and the crowd scale stays meaningful.
+            // BakeMesh drops the vertex colour channel; Polyfork models carry their whole
+            // palette in COLOR_0, so put it back or the crowd renders as bare skin.
+            var src = smr.sharedMesh;
+            if (src != null && src.colors != null && src.colors.Length == baked.vertexCount)
+            {
+                baked.colors = src.colors;
+                Debug.LogError("[GateRush] pose baked with vertex colours: " + modelPath + " (" + baked.vertexCount + " verts)");
+            }
+            else
+            {
+                Debug.LogError("[GateRush] pose baked WITHOUT colours: " + modelPath +
+                    " baked=" + baked.vertexCount + " srcColors=" + (src != null && src.colors != null ? src.colors.Length : 0));
+            }
+
             baked.RecalculateBounds();
             Bounds b = baked.bounds;
             float h = Mathf.Max(b.size.y, 0.0001f);
