@@ -18,6 +18,8 @@ namespace GateRush.Gameplay
         public Mesh[] Variants;
         public Mesh[] PlayerVariants;
         public Mesh[] EnemyVariants;
+        public Material[] PlayerVariantMats;
+        public Material[] EnemyVariantMats;
         private Material _playerMat;
         private Material _enemyMat;
         private Camera _cam;
@@ -43,7 +45,8 @@ namespace GateRush.Gameplay
                 : new[] { _mesh };
             if (meshes == null || meshes.Length == 0) return;
             Material mat = player ? _playerMat : _enemyMat;
-            if (mat == null) return;
+            Material[] varMats = player ? PlayerVariantMats : EnemyVariantMats;
+            if (mat == null && (varMats == null || varMats.Length == 0)) return;
 
             int n = meshes.Length;
             for (int v = 0; v < n; v++)
@@ -67,12 +70,18 @@ namespace GateRush.Gameplay
 
                     if (filled == Batch)
                     {
-                        Flush(mat, filled, player, meshes[v]);
+                        Flush(VariantMat(varMats, v, mat), filled, player, meshes[v]);
                         filled = 0;
                     }
                 }
-                if (filled > 0) Flush(mat, filled, player, meshes[v]);
+                if (filled > 0) Flush(VariantMat(varMats, v, mat), filled, player, meshes[v]);
             }
+        }
+
+        private static Material VariantMat(Material[] mats, int index, Material fallback)
+        {
+            if (mats != null && index < mats.Length && mats[index] != null) return mats[index];
+            return fallback;
         }
 
         private static int _flushes;

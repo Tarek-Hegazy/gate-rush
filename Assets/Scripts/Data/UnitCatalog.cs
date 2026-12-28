@@ -46,17 +46,40 @@ namespace GateRush.Data
 
         public static Mesh[] LoadMeshes(UnitSet set, out bool anyLoaded)
         {
+            Material[] mats;
+            return LoadMeshes(set, out anyLoaded, out mats);
+        }
+
+        /// <summary>Loads the model's own mesh and its own material, so a Polyfork unit keeps
+        /// its texture instead of inheriting the army's tint.</summary>
+        public static Mesh[] LoadMeshes(UnitSet set, out bool anyLoaded, out Material[] materials)
+        {
             var list = new List<Mesh>();
+            var matList = new List<Material>();
             anyLoaded = false;
             if (set != null && set.models != null)
             {
                 foreach (var path in set.models)
                 {
-                    var m = Gameplay.PropLibrary.FirstMesh(path);
-                    if (m != null) list.Add(m);
+                    var prefab = Resources.Load<GameObject>(path);
+                    if (prefab == null) continue;
+                    var smr = prefab.GetComponentInChildren<SkinnedMeshRenderer>();
+                    if (smr != null && smr.sharedMesh != null)
+                    {
+                        list.Add(smr.sharedMesh);
+                        matList.Add(smr.sharedMaterial);
+                        continue;
+                    }
+                    var mf = prefab.GetComponentInChildren<MeshFilter>();
+                    if (mf != null && mf.sharedMesh != null)
+                    {
+                        list.Add(mf.sharedMesh);
+                        matList.Add(mf.GetComponent<MeshRenderer>()?.sharedMaterial);
+                    }
                 }
             }
             anyLoaded = list.Count > 0;
+            materials = matList.ToArray();
             return list.ToArray();
         }
     }

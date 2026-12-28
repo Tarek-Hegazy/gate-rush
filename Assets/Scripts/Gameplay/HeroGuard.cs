@@ -37,6 +37,7 @@ namespace GateRush.Gameplay
                 Debug.LogError("[GateRush] no RightHand bone on " + modelPath);
             }
 
+            PoseBaker.PoseArms(go.transform, 68f, 18f);
             PlayIdle(go);
             return go;
         }

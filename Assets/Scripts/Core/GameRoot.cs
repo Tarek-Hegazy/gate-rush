@@ -160,6 +160,21 @@ namespace GateRush.Core
             World.Build(Theme, Tuning.baseZ, Tuning.laneHalfWidth);
         }
 
+        /// <summary>Bakes each model's arms-down stance into a static mesh so the crowd
+        /// draws marching soldiers, not T-poses, while keeping one DrawMesh per unit.</summary>
+        private static Mesh[] PoseBake(GateRush.Data.UnitCatalog.UnitSet set, Mesh[] fallback)
+        {
+            if (set == null || set.models == null) return fallback;
+            var baked = new System.Collections.Generic.List<Mesh>();
+            foreach (var path in set.models)
+            {
+                Vector3 size;
+                var m = PoseBaker.Bake(path, 68f, 18f, out size);
+                if (m != null && m.vertexCount > 0) baked.Add(m);
+            }
+            return baked.Count == set.models.Length ? baked.ToArray() : fallback;
+        }
+
         private void BuildGameplay()
         {
             var crowdGo = new GameObject("Crowd");
@@ -181,10 +196,13 @@ namespace GateRush.Core
             var playerSet = GateRush.Data.UnitCatalog.Pharaoh;
             var enemySet = GateRush.Data.UnitCatalog.ForLevel(LevelNumber);
             bool playerOk, enemyOk;
-            Mesh[] playerMeshes = GateRush.Data.UnitCatalog.LoadMeshes(playerSet, out playerOk);
-            Mesh[] enemyMeshes = GateRush.Data.UnitCatalog.LoadMeshes(enemySet, out enemyOk);
-            if (playerMeshes.Length > 0) Crowd.PlayerVariants = playerMeshes;
-            if (enemyMeshes.Length > 0) Crowd.EnemyVariants = enemyMeshes;
+            Material[] playerMats, enemyMats;
+            Mesh[] playerMeshes = GateRush.Data.UnitCatalog.LoadMeshes(playerSet, out playerOk, out playerMats);
+            Mesh[] enemyMeshes = GateRush.Data.UnitCatalog.LoadMeshes(enemySet, out enemyOk, out enemyMats);
+            playerMeshes = PoseBake(playerSet, playerMeshes);
+            enemyMeshes = PoseBake(enemySet, enemyMeshes);
+            if (playerMeshes.Length > 0) { Crowd.PlayerVariants = playerMeshes; Crowd.PlayerVariantMats = playerMats; }
+            if (enemyMeshes.Length > 0) { Crowd.EnemyVariants = enemyMeshes; Crowd.EnemyVariantMats = enemyMats; }
 
             Material playerMat = playerSkin != null
                 ? Mats.InstancedTextured(Color.white, playerSkin)
