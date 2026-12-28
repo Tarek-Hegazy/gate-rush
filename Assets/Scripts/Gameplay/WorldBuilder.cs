@@ -425,7 +425,7 @@ namespace GateRush.Gameplay
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Directional;
             light.color = new Color(1f, 0.93f, 0.78f);
-            light.intensity = 1.4f;
+            light.intensity = 1.05f;
             light.shadows = LightShadows.Soft;
 
             var fillGo = new GameObject("fillLight");
@@ -434,7 +434,7 @@ namespace GateRush.Gameplay
             var fill = fillGo.AddComponent<Light>();
             fill.type = LightType.Directional;
             fill.color = new Color(0.72f, 0.82f, 1f);
-            fill.intensity = 0.45f;
+            fill.intensity = 0.3f;
             fill.shadows = LightShadows.None;
 
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;

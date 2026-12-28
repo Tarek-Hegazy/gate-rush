@@ -62,6 +62,23 @@ namespace GateRush.Gameplay
             return player ? _skinnedPlayer : _skinnedEnemy;
         }
 
+        private sealed class PoseDriver
+        {
+            public GameObject go;
+            public AnimationClip clip;
+            public Transform[] bones;
+            public readonly System.Collections.Generic.List<Transform[]> clones =
+                new System.Collections.Generic.List<Transform[]>();
+        }
+
+        private PoseDriver _drvPlayer;
+        private PoseDriver _drvEnemy;
+
+        private PoseDriver Driver(bool player)
+        {
+            return player ? _drvPlayer : _drvEnemy;
+        }
+
         private void EnsureSkinned(bool player)
         {
             if (player ? _skinnedReadyPlayer : _skinnedReadyEnemy) return;
@@ -70,39 +87,91 @@ namespace GateRush.Gameplay
             string[] paths = player ? SkinnedModels : EnemySkinnedModels;
             if (paths == null || paths.Length == 0 || SkinnedCount <= 0) return;
 
+            string firstPath = paths[0];
+            var prefab = Resources.Load<GameObject>(firstPath);
+            if (prefab == null)
+            {
+                Debug.LogError("[GateRush] skinned crowd prefab missing: " + firstPath);
+                return;
+            }
+
+            var drv = new PoseDriver();
+            drv.go = Object.Instantiate(prefab);
+            drv.go.name = "pose-driver";
+            drv.go.transform.position = new Vector3(0f, -800f, 0f);
+            drv.go.SetActive(true);
+
+            foreach (var c in Resources.LoadAll<AnimationClip>(firstPath))
+            {
+                if (c == null) continue;
+                string lower = c.name.ToLower();
+                if (lower.Contains("walk") || lower.Contains("run")) { drv.clip = c; break; }
+            }
+            if (drv.clip != null) drv.clip.SampleAnimation(drv.go, 0f);
+
+            var all = drv.go.GetComponentsInChildren<Transform>(true);
+            var named = new System.Collections.Generic.List<Transform>();
+            var names = new System.Collections.Generic.List<string>();
+            foreach (var t in all)
+            {
+                named.Add(t);
+                names.Add(t.name);
+            }
+            drv.bones = named.ToArray();
+
             var list = SkinnedList(player);
             for (int i = 0; i < SkinnedCount; i++)
             {
-                string path = paths[i % paths.Length];
-                var prefab = Resources.Load<GameObject>(path);
-                if (prefab == null) continue;
                 var go = Object.Instantiate(prefab, transform);
                 go.name = "unit-skinned-" + (player ? "p" : "e") + i;
                 go.transform.localScale = Vector3.one * 0.42f;
-                var anim = go.GetComponent<Animation>();
-                if (anim == null) anim = go.AddComponent<Animation>();
-                AnimationClip walk = null;
-                foreach (var c in Resources.LoadAll<AnimationClip>(path))
-                {
-                    if (c == null) continue;
-                    string lower = c.name.ToLower();
-                    if (lower.Contains("walk") || lower.Contains("run")) { walk = c; break; }
-                }
-                if (walk != null)
-                {
-                    anim.AddClip(walk, "walk");
-                    anim.wrapMode = WrapMode.Loop;
-                    anim.Play("walk");
-                }
                 var smr = go.GetComponentInChildren<SkinnedMeshRenderer>();
-                if (smr != null) list.Add(smr);
+                if (smr == null) continue;
+                list.Add(smr);
+
+                var cloneBones = new Transform[names.Count];
+                var lookup = new System.Collections.Generic.Dictionary<string, Transform>();
+                foreach (var t in go.GetComponentsInChildren<Transform>(true)) lookup[t.name] = t;
+                for (int b = 0; b < names.Count; b++)
+                {
+                    Transform found;
+                    cloneBones[b] = lookup.TryGetValue(names[b], out found) ? found : null;
+                }
+                drv.clones.Add(cloneBones);
             }
-            Debug.LogError("[GateRush] skinned crowd " + (player ? "player" : "enemy") + ": " + list.Count + " clones");
+
+            if (player) _drvPlayer = drv; else _drvEnemy = drv;
+            Debug.LogError("[GateRush] skinned crowd " + (player ? "player" : "enemy") + ": " + list.Count +
+                " clones, clip=" + (drv.clip != null ? drv.clip.name : "none") + ", bones=" + drv.bones.Length);
+        }
+
+        private void DrivePose(bool player, float time)
+        {
+            var drv = Driver(player);
+            if (drv == null || drv.clip == null || drv.bones == null || drv.bones.Length == 0) return;
+            float len = Mathf.Max(0.01f, drv.clip.length);
+            const int phases = 4;
+            for (int p = 0; p < phases; p++)
+            {
+                float t = Mathf.Repeat(time * 1.7f + p * len / phases, len);
+                drv.clip.SampleAnimation(drv.go, t);
+                for (int i = p; i < drv.clones.Count; i += phases)
+                {
+                    var bones = drv.clones[i];
+                    for (int b = 0; b < bones.Length && b < drv.bones.Length; b++)
+                    {
+                        if (bones[b] == null) continue;
+                        bones[b].localRotation = drv.bones[b].localRotation;
+                        bones[b].localPosition = drv.bones[b].localPosition;
+                    }
+                }
+            }
         }
 
         public void Draw(UnitData[] units, int count, bool player, float time)
         {
             EnsureSkinned(player);
+            DrivePose(player, time);
             var skinned = SkinnedList(player);
             int skinnedUsed = 0;
             if (skinned.Count > 0)
