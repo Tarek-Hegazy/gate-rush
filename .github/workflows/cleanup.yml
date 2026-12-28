@@ -1,0 +1,26 @@
+name: Repo cleanup (one-off)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Remove stray bundle and stop cancelling in-progress builds
+        run: |
+          set -euo pipefail
+          git rm -q gate-rush-project.zip
+          git rm -q .github/workflows/apply-bundle.yml
+          sed -i 's/cancel-in-progress: true/cancel-in-progress: false/' .github/workflows/build-android.yml
+          git rm -q .github/workflows/cleanup.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Remove stray bundle and stop cancelling in-progress builds"
+          git push || { git pull --no-rebase --no-edit; git push; }
