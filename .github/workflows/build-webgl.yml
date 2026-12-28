@@ -1,0 +1,89 @@
+name: Build WebGL and capture screenshots
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-webgl-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-webgl:
+    name: Unity WebGL build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-WebGL-
+            Library-
+
+      - name: Build WebGL
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          unityVersion: auto
+          buildMethod: GateRush.EditorTools.BuildScript.BuildWebGL
+          allowDirtyBuild: true
+
+      - name: Upload WebGL build
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-rush-webgl
+          path: build/WebGL
+          if-no-files-found: error
+          retention-days: 14
+
+  screenshots:
+    name: Screenshots from the real build
+    needs: build-webgl
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download WebGL build
+        uses: actions/download-artifact@v4
+        with:
+          name: gate-rush-webgl
+          path: webgl
+
+      - name: Serve and shoot
+        run: |
+          set -euo pipefail
+          ls -la webgl | head -20
+          python3 -m http.server 8080 --directory webgl >/tmp/http.log 2>&1 &
+          sleep 2
+          npm init -y >/dev/null 2>&1
+          npm i playwright@1.49.0 >/dev/null 2>&1
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+          node scripts/shoot.mjs
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-rush-screenshots
+          path: shots/*.png
+          if-no-files-found: error
+          retention-days: 30
