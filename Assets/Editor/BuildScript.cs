@@ -115,6 +115,45 @@ namespace GateRush.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        // Quaternius "Stylized Nature" pack, CC0, mirrored on GitHub: no account, no purchase.
+        private const string PropBaseUrl =
+            "https://raw.githubusercontent.com/tilakpatell/tilakverse-assets/main/quaternius/stylized-nature-megakit/FBX%20(Unity)/";
+
+        private static readonly string[] PropFiles =
+        {
+            "DeadTree_1", "DeadTree_2", "DeadTree_3", "Bush_Large", "Fern_1",
+            "Rock_Big_1", "Rock_Medium_1", "Grass_Common_Tall"
+        };
+
+        /// <summary>Pulls the CC0 prop models into Resources so the build ships real meshes, not just primitives.</summary>
+        private static void FetchCc0Props()
+        {
+            const string dir = "Assets/Resources/Nature";
+            if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
+            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/Resources", "Nature");
+
+            int fetched = 0;
+            using (var client = new System.Net.WebClient())
+            {
+                foreach (string name in PropFiles)
+                {
+                    string path = dir + "/" + name + ".fbx";
+                    if (File.Exists(path)) { fetched++; continue; }
+                    try
+                    {
+                        client.DownloadFile(PropBaseUrl + name + ".fbx", path);
+                        fetched++;
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning("[GateRush] prop download failed for " + name + ": " + e.Message);
+                    }
+                }
+            }
+            AssetDatabase.Refresh();
+            Debug.Log("[GateRush] CC0 props available: " + fetched + "/" + PropFiles.Length);
+        }
+
         /// <summary>
         /// Creates Resources/Mats/Solid so a Standard-shader material ships with the build and the
         /// crowd can keep GPU instancing instead of the Legacy fallback that draws nothing.
@@ -145,6 +184,7 @@ namespace GateRush.EditorTools
             GraphicsSettings.defaultRenderPipeline = null;
             EnsureAlwaysIncludedShaders();
             EnsureMaterialTemplates();
+            FetchCc0Props();
             QualitySettings.renderPipeline = null;
             QualitySettings.antiAliasing = 2;
             QualitySettings.vSyncCount = 0;

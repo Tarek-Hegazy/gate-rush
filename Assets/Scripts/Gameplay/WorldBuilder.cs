@@ -120,8 +120,22 @@ namespace GateRush.Gameplay
             for (int i = 0; i < 4; i++)
             {
                 float side = i % 2 == 0 ? -1f : 1f;
-                CreatePalm(new Vector3(side * (laneHalfWidth + 2.4f), 0f, 6f + i * 6.5f));
+                Vector3 at = new Vector3(side * (laneHalfWidth + 2.4f), 0f, 6f + i * 6.5f);
+                if (!PlaceProp(i % 2 == 0 ? "DeadTree_1" : "DeadTree_2", at, 3.2f))
+                {
+                    CreatePalm(at);
+                }
             }
+
+            // CC0 props (Quaternius Stylized Nature) dress the dunes and the temple approach.
+            PlaceProp("Rock_Big_1", new Vector3(-laneHalfWidth - 6.5f, 0f, 9f), 2.4f);
+            PlaceProp("Rock_Medium_1", new Vector3(laneHalfWidth + 6.2f, 0f, 13f), 2.0f);
+            PlaceProp("Bush_Large", new Vector3(-laneHalfWidth - 4.6f, 0f, 15.5f), 1.6f);
+            PlaceProp("Bush_Large", new Vector3(laneHalfWidth + 4.4f, 0f, 7.5f), 1.5f);
+            PlaceProp("Fern_1", new Vector3(-laneHalfWidth - 2.2f, 0f, 3.2f), 1.2f);
+            PlaceProp("Grass_Common_Tall", new Vector3(laneHalfWidth + 2.2f, 0f, 4.4f), 1.1f);
+            PlaceProp("Rock_Big_1", new Vector3(-laneHalfWidth - 11f, 0f, baseZ + 8f), 3.2f);
+            PlaceProp("Rock_Medium_1", new Vector3(laneHalfWidth + 11f, 0f, baseZ + 6f), 2.6f);
 
             for (int i = 0; i < 3; i++)
             {
@@ -148,6 +162,33 @@ namespace GateRush.Gameplay
             Material obelisk = Mats.Opaque(_t.sandDark, 0.3f);
             Prim(PrimitiveType.Cube, "obeliskL", new Vector3(-laneHalfWidth - 1.6f, 2.2f, 2.4f), new Vector3(0.7f, 4.4f, 0.7f), obelisk, transform);
             Prim(PrimitiveType.Cube, "obeliskR", new Vector3(laneHalfWidth + 1.6f, 2.2f, 2.4f), new Vector3(0.7f, 4.4f, 0.7f), obelisk, transform);
+        }
+
+        /// <summary>Instantiates a CC0 model from Resources; returns false when the model is missing.</summary>
+        private bool PlaceProp(string resourceName, Vector3 pos, float scale)
+        {
+            GameObject prefab = Resources.Load<GameObject>("Nature/" + resourceName);
+            if (prefab == null) return false;
+
+            GameObject go = Instantiate(prefab, transform);
+            go.name = "prop_" + resourceName;
+            go.transform.localPosition = pos;
+            go.transform.localScale = Vector3.one * scale;
+            go.transform.localRotation = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f);
+
+            // Keep the palette ours: every renderer takes a theme colour instead of the pack's textures.
+            Material bark = Mats.Opaque(_t.sandDark, 0.1f);
+            Material leaf = Mats.Opaque(_t.gateGood, 0.12f);
+            Material stone = Mats.Opaque(_t.laneStoneDark, 0.08f);
+            Material chosen = resourceName.StartsWith("Rock") ? stone
+                : (resourceName.StartsWith("Bush") || resourceName.StartsWith("Fern") || resourceName.StartsWith("Grass")) ? leaf
+                : bark;
+            foreach (var mr in go.GetComponentsInChildren<MeshRenderer>())
+            {
+                mr.sharedMaterial = chosen;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            }
+            return true;
         }
 
         private void CreateSoldier(Vector3 pos, bool player)
