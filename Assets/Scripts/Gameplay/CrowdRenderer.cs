@@ -58,7 +58,6 @@ namespace GateRush.Gameplay
         }
 
         private static int _flushes;
-        private GameObject _marker;
 
         private void Flush(Material mat, int count, bool player)
         {
@@ -73,31 +72,14 @@ namespace GateRush.Gameplay
                     " instancing=" + SystemInfo.supportsInstancing + " layer=" + gameObject.layer);
             }
 
-            // Temporary: a plain GameObject at the first unit proves whether the position/camera are right.
-            if (_marker == null)
-            {
-                _marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                _marker.name = "crowdMarker";
-                Destroy(_marker.GetComponent<Collider>());
-                _marker.transform.localScale = Vector3.one * 0.6f;
-                var mr = _marker.GetComponent<MeshRenderer>();
-                if (mr != null) mr.sharedMaterial = new Material(Shader.Find("Unlit/Color")) { color = Color.magenta };
-            }
-            _marker.transform.position = _buffer[0].GetColumn(3);
 
-            if (!SystemInfo.supportsInstancing || !mat.enableInstancing)
+            // One DrawMesh per unit: no GameObjects and no transform overhead, and unlike
+            // DrawMeshInstanced it still draws when a build strips the instancing shader variant.
+            for (int i = 0; i < count; i++)
             {
-                // Fallback for platforms without instancing: one draw per unit still beats a GameObject each.
-                for (int i = 0; i < count; i++)
-                {
-                    Graphics.DrawMesh(_mesh, _buffer[i], mat, gameObject.layer, _cam, 0, null,
-                        ShadowCastingMode.On, true);
-                }
-                return;
+                Graphics.DrawMesh(_mesh, _buffer[i], mat, gameObject.layer, _cam, 0, null,
+                    ShadowCastingMode.On, true);
             }
-
-            Graphics.DrawMeshInstanced(_mesh, 0, mat, _buffer, count, null,
-                ShadowCastingMode.On, true, gameObject.layer, _cam);
         }
     }
 }
