@@ -17,7 +17,7 @@ jobs:
           set -euo pipefail
           rm -rf /tmp/bundle && mkdir -p /tmp/bundle
           unzip -q gate-rush-bundle.zip -d /tmp/bundle
-          rm -rf Assets Packages scripts .github/workflows
+          rm -rf Assets Packages scripts
           rsync -a /tmp/bundle/ ./
           rm -f gate-rush-bundle.zip gate-rush-project.zip
           git config user.name "github-actions[bot]"
