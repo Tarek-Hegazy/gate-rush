@@ -174,7 +174,11 @@ namespace GateRush.Util
                     sb.Append(prevJoin ? g.Fin : g.Iso);
                 }
             }
-            return sb.ToString();
+            // Unity draws left to right, so the run itself must be mirrored: the first logical
+            // letter has to end up rightmost for the word to read correctly.
+            var chars = sb.ToString().ToCharArray();
+            System.Array.Reverse(chars);
+            return new string(chars);
         }
 
         /// <summary>Numbers with thousands separators, western digits, as the design uses.</summary>
