@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: build-android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-android:
@@ -42,6 +42,7 @@ jobs:
         with:
           targetPlatform: Android
           unityVersion: auto
+          customImage: unityci/editor:ubuntu-6000.3.31f1-android-4
           buildMethod: GateRush.EditorTools.BuildScript.BuildAndroid
           allowDirtyBuild: true
 
