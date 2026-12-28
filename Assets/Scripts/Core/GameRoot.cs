@@ -434,9 +434,9 @@ namespace GateRush.Core
 
         private void PoseHome()
         {
-            _camPos = new Vector3(0f, 11.5f, -9f);
-            _camRot = Quaternion.Euler(37f, 0f, 0f);
-            _camFov = 40f;
+            _camPos = new Vector3(0f, 4.9f, -7.5f);
+            _camRot = Quaternion.Euler(7f, 0f, 0f);
+            _camFov = 56f;
         }
 
         /// <summary>Lower hero framing for the splash, so the pyramids, temple and cannon fill the frame.</summary>
