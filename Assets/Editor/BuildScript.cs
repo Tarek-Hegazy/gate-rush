@@ -200,7 +200,7 @@ namespace GateRush.EditorTools
             GraphicsSettings.defaultRenderPipeline = null;
             EnsureAlwaysIncludedShaders();
             EnsureMaterialTemplates();
-            FetchCc0Props();
+            // Models are committed under Assets/Resources/Models; nothing to download at build time.
             QualitySettings.renderPipeline = null;
             QualitySettings.antiAliasing = 2;
             QualitySettings.vSyncCount = 0;
