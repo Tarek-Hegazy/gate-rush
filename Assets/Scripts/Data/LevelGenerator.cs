@@ -27,7 +27,7 @@ namespace GateRush.Data
                 {
                     new GateRow
                     {
-                        z = 8f,
+                        z = 7f,
                         gates = new[]
                         {
                             new GateDef { x = -1.7f, width = 2.8f, mult = 2f },
@@ -36,7 +36,7 @@ namespace GateRush.Data
                     },
                     new GateRow
                     {
-                        z = 16f,
+                        z = 13.5f,
                         gates = new[]
                         {
                             new GateDef { x = -1.7f, width = 2.8f, mult = 4f },
@@ -52,7 +52,7 @@ namespace GateRush.Data
                 {
                     new GateRow
                     {
-                        z = 8f,
+                        z = 7f,
                         gates = new[]
                         {
                             new GateDef { x = -1.7f, width = 2.8f, mult = 2f + (level % 3) },
@@ -61,7 +61,7 @@ namespace GateRush.Data
                     },
                     new GateRow
                     {
-                        z = 15f,
+                        z = 13.5f,
                         gates = new[]
                         {
                             new GateDef { x = -1.7f * swap, width = 2.8f, mult = 3f + (level % 2) },

@@ -158,7 +158,7 @@ namespace GateRush.Gameplay
 
             var root = new GameObject("temple").transform;
             root.SetParent(transform, false);
-            root.localPosition = new Vector3(0f, 0f, baseZ + 2.5f);
+            root.localPosition = new Vector3(0f, 0f, baseZ + 1.2f);
             BaseAnchor = root;
 
             Prim(PrimitiveType.Cube, "body", new Vector3(0f, 3.2f, 0f), new Vector3(11f, 6.4f, 5f), wall, root);
