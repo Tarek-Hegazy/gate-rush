@@ -57,13 +57,12 @@ namespace GateRush.Gameplay
             if (filled > 0) Flush(mat, filled, player);
         }
 
-        private static bool _logged;
+        private static int _flushes;
 
         private void Flush(Material mat, int count, bool player)
         {
-            if (!_logged)
+            if (++_flushes % 60 == 1)
             {
-                _logged = true;
                 Vector3 p0 = _buffer[0].GetColumn(3);
                 Debug.LogError("[GateRush] crowd draw count=" + count + " first=" + p0.ToString("F1") +
                     " instancing=" + SystemInfo.supportsInstancing + " mesh=" + (_mesh != null) +

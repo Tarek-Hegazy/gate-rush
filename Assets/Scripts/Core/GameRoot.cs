@@ -565,7 +565,7 @@ namespace GateRush.Core
                     LevelNumber = 12;
                     StartLevel(LevelNumber);
                     // A few seconds in, both armies are mid-lane and the gates are still visible.
-                    Battle.FastForward(9f);
+                    Battle.FastForward(5f);
                     break;
 
                 case "win":
