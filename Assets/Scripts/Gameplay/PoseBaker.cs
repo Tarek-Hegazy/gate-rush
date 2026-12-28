@@ -35,59 +35,103 @@ namespace GateRush.Gameplay
             return null;
         }
 
-        /// <summary>Bakes the current pose of the first SkinnedMeshRenderer into a static mesh.</summary>
+        /// <summary>
+        /// Skins the mesh on the CPU in the current pose. Unlike SkinnedMeshRenderer.BakeMesh this
+        /// keeps every other channel (COLOR_0 above all: Polyfork models carry their palette there
+        /// and no texture), which is why the crowd renders coloured instead of bare skin.
+        /// </summary>
         public static Mesh Bake(string modelPath, float down, float elbow, out Vector3 size)
         {
             size = Vector3.one;
             var prefab = Resources.Load<GameObject>(modelPath);
-            if (prefab == null) return null;
+            if (prefab == null)
+            {
+                Debug.LogError("[GateRush] pose bake: prefab missing " + modelPath);
+                return null;
+            }
 
             var go = Object.Instantiate(prefab);
             go.transform.position = new Vector3(0f, -500f, 0f);
             PoseArms(go.transform, down, elbow);
 
             var smr = go.GetComponentInChildren<SkinnedMeshRenderer>();
-            if (smr == null)
+            if (smr == null || smr.sharedMesh == null)
             {
                 Object.Destroy(go);
                 return null;
             }
 
-            smr.updateWhenOffscreen = true;
+            Mesh src = smr.sharedMesh;
             var baked = new Mesh();
-            smr.BakeMesh(baked, true);
             baked.name = "posed-" + modelPath;
 
-            // Normalise: 1 unit tall with the feet on y = 0, so every model of any source
-            // size stands the same height in the lane and the crowd scale stays meaningful.
-            // BakeMesh drops the vertex colour channel; Polyfork models carry their whole
-            // palette in COLOR_0, so put it back or the crowd renders as bare skin.
-            var src = smr.sharedMesh;
-            if (src != null && src.colors32 != null && src.colors32.Length == baked.vertexCount)
+            bool ok = false;
+            try
             {
-                baked.colors32 = src.colors32;
-                Debug.LogError("[GateRush] pose baked with colors32: " + modelPath + " (" + baked.vertexCount + " verts)");
+                Vector3[] verts = src.vertices;
+                BoneWeight[] weights = src.boneWeights;
+                Transform[] bones = smr.bones;
+                Matrix4x4[] bindposes = src.bindposes;
+                Matrix4x4 toLocal = smr.transform.worldToLocalMatrix;
+
+                int n = verts.Length;
+                if (weights == null || weights.Length != n || bones == null || bones.Length == 0)
+                {
+                    Debug.LogError("[GateRush] pose bake: no skin data on " + modelPath);
+                }
+                else
+                {
+                    var skin = new Matrix4x4[bones.Length];
+                    for (int b = 0; b < bones.Length; b++)
+                    {
+                        skin[b] = toLocal * bones[b].localToWorldMatrix * bindposes[b];
+                    }
+
+                    var outVerts = new Vector3[n];
+                    for (int i = 0; i < n; i++)
+                    {
+                        BoneWeight w = weights[i];
+                        Vector3 v = verts[i];
+                        Vector3 p = skin[w.boneIndex0].MultiplyPoint3x4(v) * w.weight0;
+                        if (w.weight1 > 0f) p += skin[w.boneIndex1].MultiplyPoint3x4(v) * w.weight1;
+                        if (w.weight2 > 0f) p += skin[w.boneIndex2].MultiplyPoint3x4(v) * w.weight2;
+                        if (w.weight3 > 0f) p += skin[w.boneIndex3].MultiplyPoint3x4(v) * w.weight3;
+                        outVerts[i] = p;
+                    }
+
+                    baked.SetVertices(outVerts);
+                    baked.triangles = src.triangles;
+                    if (src.colors32 != null && src.colors32.Length == n) baked.colors32 = src.colors32;
+                    else if (src.colors != null && src.colors.Length == n) baked.colors = src.colors;
+                    if (src.uv != null && src.uv.Length == n) baked.uv = src.uv;
+                    baked.RecalculateNormals();
+                    ok = true;
+                    Debug.LogError("[GateRush] pose skinned: " + modelPath + " verts=" + n +
+                        " colors32=" + (src.colors32 != null ? src.colors32.Length : 0));
+                }
             }
-            else if (src != null && src.colors != null && src.colors.Length == baked.vertexCount)
+            catch (System.Exception e)
             {
-                baked.colors = src.colors;
-                Debug.LogError("[GateRush] pose baked with vertex colours: " + modelPath + " (" + baked.vertexCount + " verts)");
+                Debug.LogError("[GateRush] pose bake failed on " + modelPath + ": " + e.Message);
             }
-            else
+
+            if (!ok)
             {
-                Debug.LogError("[GateRush] pose baked WITHOUT colours: " + modelPath +
-                    " baked=" + baked.vertexCount + " srcColors=" + (src != null && src.colors != null ? src.colors.Length : 0));
+                smr.updateWhenOffscreen = true;
+                smr.BakeMesh(baked, true);
+                if (src.colors32 != null && src.colors32.Length == baked.vertexCount) baked.colors32 = src.colors32;
+                Debug.LogError("[GateRush] pose fallback BakeMesh: " + modelPath + " verts=" + baked.vertexCount);
             }
 
             baked.RecalculateBounds();
             Bounds b = baked.bounds;
             float h = Mathf.Max(b.size.y, 0.0001f);
-            Vector3[] verts = baked.vertices;
-            for (int i = 0; i < verts.Length; i++)
+            Vector3[] vs = baked.vertices;
+            for (int i = 0; i < vs.Length; i++)
             {
-                verts[i] = new Vector3(verts[i].x / h, (verts[i].y - b.min.y) / h, verts[i].z / h);
+                vs[i] = new Vector3(vs[i].x / h, (vs[i].y - b.min.y) / h, vs[i].z / h);
             }
-            baked.vertices = verts;
+            baked.vertices = vs;
             baked.RecalculateBounds();
             baked.RecalculateNormals();
             size = Vector3.one;
