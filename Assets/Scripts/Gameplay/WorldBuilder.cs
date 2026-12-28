@@ -250,6 +250,17 @@ namespace GateRush.Gameplay
 
             // --- gateway between the towers ---
             Prim(PrimitiveType.Cube, "doorRecess", new Vector3(0f, 2.3f, -2.3f), new Vector3(3.2f, 4.6f, 0.4f), blue, root);
+            // inner dark doorway so the gate reads as an opening, not a flat blue panel
+            Prim(PrimitiveType.Cube, "doorInner", new Vector3(0f, 2.15f, -2.42f), new Vector3(2.5f, 4.2f, 0.12f), Mats.Opaque(new Color(0.05f, 0.07f, 0.16f), 0.2f), root);
+            Prim(PrimitiveType.Cube, "doorStep1", new Vector3(0f, 0.12f, -2.9f), new Vector3(3.6f, 0.24f, 0.9f), wallLight, root);
+            Prim(PrimitiveType.Cube, "doorStep2", new Vector3(0f, 0.36f, -2.62f), new Vector3(3.3f, 0.24f, 0.6f), wall, root);
+            Prim(PrimitiveType.Cube, "doorJambL", new Vector3(-1.42f, 2.2f, -2.46f), new Vector3(0.28f, 4.3f, 0.2f), goldLight, root);
+            Prim(PrimitiveType.Cube, "doorJambR", new Vector3(1.42f, 2.2f, -2.46f), new Vector3(0.28f, 4.3f, 0.2f), goldLight, root);
+            for (int d = 0; d < 4; d++)
+            {
+                Prim(PrimitiveType.Cube, "doorGlyph", new Vector3(-1.42f, 0.8f + d * 0.9f, -2.58f), new Vector3(0.16f, 0.3f, 0.05f), blue, root);
+                Prim(PrimitiveType.Cube, "doorGlyph", new Vector3(1.42f, 0.8f + d * 0.9f, -2.58f), new Vector3(0.16f, 0.3f, 0.05f), blue, root);
+            }
             Prim(PrimitiveType.Cube, "doorFrameL", new Vector3(-1.75f, 2.3f, -2.42f), new Vector3(0.3f, 4.8f, 0.3f), goldMat, root);
             Prim(PrimitiveType.Cube, "doorFrameR", new Vector3(1.75f, 2.3f, -2.42f), new Vector3(0.3f, 4.8f, 0.3f), goldMat, root);
             Prim(PrimitiveType.Cube, "lintel", new Vector3(0f, 4.85f, -2.42f), new Vector3(3.9f, 0.5f, 0.34f), goldLight, root);

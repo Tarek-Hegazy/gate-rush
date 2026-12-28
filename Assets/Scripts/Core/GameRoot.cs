@@ -150,6 +150,38 @@ namespace GateRush.Core
             UIFactory.Theme = Theme;
             UIFactory.Font = UiFont;
             UIFactory.Canvas = Canvas;
+            BuildVignette(Canvas);
+        }
+
+        /// <summary>Soft dark corners so the flat low-poly world reads deeper.</summary>
+        private static void BuildVignette(Canvas canvas)
+        {
+            const int size = 256;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            float c = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) / c;
+                    float a = Mathf.Clamp01((d - 0.55f) / 0.55f);
+                    a = Mathf.Pow(a, 1.6f) * 0.55f;
+                    tex.SetPixel(x, y, new Color(0.04f, 0.03f, 0.02f, a));
+                }
+            }
+            tex.Apply();
+
+            var go = new GameObject("vignette", typeof(RectTransform));
+            go.transform.SetParent(canvas.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var img = go.AddComponent<RawImage>();
+            img.texture = tex;
+            img.raycastTarget = false;
         }
 
         private void BuildWorld()

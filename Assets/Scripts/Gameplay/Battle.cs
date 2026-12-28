@@ -193,23 +193,6 @@ namespace GateRush.Gameplay
             text.verticalOverflow = VerticalWrapMode.Overflow;
             text.text = g.mult > 0f ? "\u00D7" + Mathf.RoundToInt(g.mult) : "-" + Mathf.RoundToInt(-g.mult);
 
-            var shadowGo = new GameObject("shadow", typeof(RectTransform));
-            shadowGo.transform.SetParent(labelGo.transform, false);
-            var srt = (RectTransform)shadowGo.transform;
-            srt.anchorMin = Vector2.zero;
-            srt.anchorMax = Vector2.one;
-            srt.offsetMin = new Vector2(3f, -3f);
-            srt.offsetMax = new Vector2(3f, -3f);
-            var st = shadowGo.AddComponent<Text>();
-            st.font = Font;
-            st.fontSize = 78;
-            st.fontStyle = FontStyle.Bold;
-            st.alignment = TextAnchor.MiddleCenter;
-            st.color = new Color(0f, 0f, 0f, 0.55f);
-            st.text = text.text;
-            st.horizontalOverflow = HorizontalWrapMode.Overflow;
-            st.verticalOverflow = VerticalWrapMode.Overflow;
-
             var wl = labelGo.AddComponent<WorldLabel>();
             wl.cam = Cam;
             wl.worldPosition = new Vector3(g.x, 0f, g.z);
