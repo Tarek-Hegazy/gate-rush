@@ -332,6 +332,7 @@ namespace GateRush.Gameplay
 
         private void MovePlayers(float dt)
         {
+            Separate(_players, _playerCount, 0.56f);
             for (int i = 0; i < _playerCount; i++)
             {
                 if (!_players[i].alive) continue;
@@ -414,8 +415,31 @@ namespace GateRush.Gameplay
             }
         }
 
+        /// <summary>Keeps units from stacking into one solid mass: nearby units push apart.</summary>
+        private void Separate(UnitData[] units, int count, float radius)
+        {
+            float r2 = radius * radius;
+            for (int i = 0; i < count; i++)
+            {
+                if (!units[i].alive) continue;
+                for (int j = i + 1; j < count; j++)
+                {
+                    if (!units[j].alive) continue;
+                    Vector3 d = units[j].pos - units[i].pos;
+                    d.y = 0f;
+                    float sq = d.x * d.x + d.z * d.z;
+                    if (sq >= r2 || sq < 0.0001f) continue;
+                    float dist = Mathf.Sqrt(sq);
+                    Vector3 push = d / dist * ((radius - dist) * 0.5f);
+                    units[i].pos -= push;
+                    units[j].pos += push;
+                }
+            }
+        }
+
         private void MoveEnemies(float dt)
         {
+            Separate(_enemies, _enemyCount, 0.62f);
             for (int i = 0; i < _enemyCount; i++)
             {
                 if (!_enemies[i].alive) continue;
