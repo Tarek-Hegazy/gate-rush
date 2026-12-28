@@ -86,6 +86,7 @@ namespace GateRush.Core
 
             _capture = DetectCapture();
             _captureMode = !string.IsNullOrEmpty(_capture);
+            Debug.LogError("[GateRush] boot capture='" + (_capture ?? "null") + "' url='" + Application.absoluteURL + "'");
             if (!_captureMode)
             {
                 GoSplash();

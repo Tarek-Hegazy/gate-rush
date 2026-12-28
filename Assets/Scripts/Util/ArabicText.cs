@@ -130,8 +130,19 @@ namespace GateRush.Util
                 char c = s[i];
                 if (IsDiacritic(c)) continue;
 
-                bool prevJoin = i > start && ConnectsForward(s[i - 1]) && !IsDiacritic(s[i - 1]);
-                if (IsDiacritic(s[i - 1]) && i - 2 >= start) prevJoin = ConnectsForward(s[i - 2]);
+                bool prevJoin = false;
+                if (i > start)
+                {
+                    char before = s[i - 1];
+                    if (IsDiacritic(before))
+                    {
+                        if (i - 2 >= start) prevJoin = ConnectsForward(s[i - 2]);
+                    }
+                    else
+                    {
+                        prevJoin = ConnectsForward(before);
+                    }
+                }
                 bool nextJoin = false;
                 int n = i + 1;
                 while (n < end && IsDiacritic(s[n])) n++;
