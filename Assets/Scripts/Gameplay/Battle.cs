@@ -266,7 +266,7 @@ namespace GateRush.Gameplay
         private void FireOne()
         {
             UnitsFired++;
-            float x = Mathf.Clamp(CannonX + UnityEngine.Random.Range(-1.1f, 1.1f), -Tuning.laneHalfWidth + 0.3f, Tuning.laneHalfWidth - 0.3f);
+            float x = Mathf.Clamp(CannonX + UnityEngine.Random.Range(-2.2f, 2.2f), -Tuning.laneHalfWidth + 0.3f, Tuning.laneHalfWidth - 0.3f);
             SpawnPlayer(x, CannonZ + 0.6f);
             if (Fx != null)
             {
@@ -288,7 +288,7 @@ namespace GateRush.Gameplay
                 _players[idx].prevZ = z;
                 _players[idx].speed = Tuning.unitSpeed * UnityEngine.Random.Range(0.94f, 1.06f);
                 _players[idx].bobPhase = UnityEngine.Random.Range(0f, 6.28f);
-                _players[idx].scale = UnityEngine.Random.Range(0.42f, 0.5f);
+                _players[idx].scale = UnityEngine.Random.Range(0.46f, 0.56f);
                 _playerCursor = (idx + 1) % _playerCount;
                 return;
             }
