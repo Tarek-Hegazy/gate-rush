@@ -1,62 +1,58 @@
-# Gate Rush
+# Pharaoh Army / جيش الفراعنة
 
-لعبة موبايل بنفس فكرة Mob Control على Unity 6.3 LTS + URP.
-المستودع ده فيه **الأساس التقني بس**: هيكل المشروع، الباكدجز، إعدادات المشروع، ووركفلو GitHub Actions اللي بيطلع APK لوحده.
-الجيم بلاي والواجهة بيتضافوا في الدفعة الجاية بعد ما التصورات تتعتمد.
+لعبة موبايل على Unity 6.3 LTS (6000.3.31f1). المستودع ده فيه المرحلة الأولى كاملة: مدفع على ريل،
+بوابات مضاعفة، حشد بيتصادم مع جيش العدو، قاعدة بشريط صحة، شاشات، واقتصاد.
 
-## اللي موجود دلوقتي
+## اللي شغال دلوقتي
 
-```
-Assets/
-  Editor/       BuildScript.cs  ← أمر البيلد اللي الوركفلو بينداه
-  Scenes/       Bootstrap.unity ← مشهد فاضي (المشهد الحقيقي ييجي مع أول دفعة)
-  Scripts/
-    Core/       نواة اللعبة (حالة، ثيمات، حفظ)
-    Gameplay/   المدفع، البوابات، الأعداء، القاعدة
-    UI/         الشاشات والبانلز (عربي RTL)
-    Data/       ScriptableObjects والأرقام
-  Settings/     إعدادات URP
-  Prefabs/ Art/ Audio/ Resources/
-Packages/manifest.json
-ProjectSettings/
-.github/workflows/build-android.yml
-```
-
-## تشغيل المشروع على جهازك
-
-1. افتح Unity Hub وثبّت **Unity 6.3 LTS (6000.3.31f1)** مع **Android Build Support** (وكمان OpenJDK و Android SDK & NDK اللي جواه).
-2. Unity Hub ← Add ← اختار فولدر المشروع.
-3. أول مرة يفتح، Unity هينزّل الباكدجز لوحده (URP 17.3.0) ويولّد ملفات Library وProjectSettings الناقصة. استنى لحد ما يخلص.
-4. من قائمة **Gate Rush ← Build Android APK** تقدر تعمل APK محليًا، بيتحفظ في `build/Android/GateRush.apk`.
-
-لو نسخة يونتي عندك مختلفة عن 6000.3.31f1: غيّر الرقم في `ProjectSettings/ProjectVersion.txt` لنسختك، وهيّ نفس الرقم اللي الوركفلو هيستخدمه.
-
-## إزاي البيلد الأوتوماتيك بيشتغل
-
-الوركفلو `.github/workflows/build-android.yml` بيشتغل لوحده مع كل push على `main`، أو يدوي من تبويب Actions ← Build Android APK ← Run workflow.
-بينزّل Unity في الـrunner، يبني APK بإعدادات Android (IL2CPP / ARM64 / Portrait / حزمة `com.tarekh.gaterush`)، ويرفع الملف كـartifact اسمه **gate-rush-apk**.
-
-### أسرار الريبو المطلوبة
-
-GitHub ← الريبو ← Settings ← Secrets and variables ← Actions ← New repository secret، وضيف التلاتة دول:
-
-| الاسم | القيمة |
+| الجزء | الحالة |
 |---|---|
-| `UNITY_LICENSE` | محتوى ملف الرخصة `Unity_lic.ulf` كامل زي ما هو (مش base64). الملف ده اللي لقيته في `%PROGRAMDATA%\Unity` |
-| `UNITY_EMAIL` | إيميل حساب Unity بتاعك |
-| `UNITY_PASSWORD` | باسورد حساب Unity |
+| مدفع بيتحرك بالسحب على ريل أفقي، ضرب تلقائي | ✅ |
+| صفّين بوابات ×2/×3/×4 + بوابة فخ حمراء سالبة | ✅ |
+| الحشد بيمشي لقدام ويتصادم 1:1 مع العدو والأرقام بتتحل | ✅ |
+| قاعدة العدو بشريط صحة فوق + عدّاد الجيش | ✅ |
+| كسب لما القاعدة تخلص، خسارة لما العدو يوصل للمدفع (درع المدفع) | ✅ |
+| الشاشات: سبلاش، رئيسية، لعب، كسب، خسارة + التطوير والبطاقات | ✅ |
+| اقتصاد: ذهب وجواهر، مكافأة نهاية المستوى، 4 مسارات ترقية | ✅ |
+| حفظ محلي بإصدار (save_version) وترحيل | ✅ |
+| تحديث المحتوى من بعيد مع تشغيل أوفلاين من آخر نسخة محمّلة | ✅ الكود، بدون هوستنج |
+| الأداء: الحشد كله بـ GPU Instancing (DrawMeshInstanced) مش GameObject لكل وحدة | ✅ |
+| الألوان من ScriptableObject واحد | ✅ |
 
-الملف نفسه مش بيتحفظ في الجيت ولا في الكود، بس في أسرار الريبو.
+## الأداء
 
-### تنزيل الـAPK
+الحشد مش GameObjects. `CrowdRenderer` بيجمع مصفوفات الوحدات ويضربها في
+`Graphics.DrawMeshInstanced` — 600 وحدة بتتكلف نداءين رسم. الحركة والتصادم في مصفوفات
+structs مش مكوّنات يونتي.
 
-Actions ← آخر run ناجح ← تحت **Artifacts** نزّل `gate-rush-apk`، فيه ملف APK تثبته على الموبايل.
+## الألوان
 
-## ملاحظات مهمة
+`Assets/Scripts/Data/ThemeConfig.cs` هو المكان الوحيد للألوان. سكربت البيلد بينشئ
+`Assets/Resources/Theme/PharaohTheme.asset` تلقائيًا لو مش موجود، وكل الشاشات والـ3D بيقروا منه.
 
-- **الـAPK دلوقتي هيفتح على شاشة فاضية** — ده طبيعي، لأن المشهد الأول لسه فاضي والجيم بلاي لسه ما اتعملش.
-- **التوقيع**: الـAPK بيتوقّع بمفتاح debug. للنشر على Google Play لازم keystore خاص، وده بيتحط كأسرار (`ANDROID_KEYSTORE_BASE64` وغيرها) وقت الإصدار.
-- **URP**: الباكدج متثبت، وأصول الـpipeline (`Assets/Settings`) بتتعمل وتتربط مع أول مشهد فيه رندر حقيقي.
-- **الألوان**: كل الألوان هتطلع من أصل ثيم واحد (ScriptableObject)، مفيش ألوان هارد كود في السكربتات.
-- **اللغة**: الواجهة عربي RTL افتراضي، مع إنجليزي حسب لغة الجهاز، والدارك مود هو الافتراضي.
-- **اسم الحزمة** `com.tarekh.gaterush` قابل للتغيير من `Assets/Editor/BuildScript.cs`.
+## الشاشات والصور الحقيقية
+
+`scripts/shoot.mjs` بيفتح نسخة WebGL الحقيقية في Chromium وياخد صورة لكل شاشة
+(`?capture=splash|home|game|win|loss|upgrade|cards`). الوركفلو `build-webgl.yml` بيبني،
+بيشغّل السيرفر، بيصوّر، ويرفع `gate-rush-screenshots`.
+
+## البيلد
+
+- APK: تبويب Actions ← **Build Android APK** ← Run workflow، أو محليًا من قائمة
+  **Gate Rush ← Build Android APK** (بيطلع في `build/Android/GateRush.apk`).
+- WebGL + صور: **Build WebGL and capture screenshots**.
+
+الأسرار المطلوبة في الريبو: `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`.
+
+## التحديث من غير نسخة جديدة
+
+`ContentService` بيقرأ ملف محتوى (JSON) من رابط بعيد، بيقارن `contentVersion`، بينزّل الأحدث
+ويخزنه في `persistentDataPath/content`. لو مفيش نت أو الرابط فاضي، اللعبة بتكمل من آخر نسخة
+محمّلة أو من الملف المدمج. الأرقام كلها في `TuningData` (معدل الضرب، سرعة الوحدات، صحة القاعدة…)
+يعني تعديل التوازن مش محتاج APK جديد.
+
+## اللي لسه
+
+- أصول 3D حقيقية (دلوقتي أشكال مبدئية: capsules/cubes).
+- Addressables + كتالوج بعيد (الكود متجهز بـ ContentService، والربط نفسه لسه).
+- الترجمة الإنجليزية، الأصوات، الإعلانات، التحليلات.
