@@ -119,6 +119,21 @@ namespace GateRush.Gameplay
                 CreateSoldier(new Vector3(laneHalfWidth + 1.05f, 0f, z), true);
             }
 
+            // Banner poles flanking the lane add the blue/gold colour the mockup leans on.
+            Material pole = Mats.Opaque(_t.goldDark, 0.4f);
+            Material clothBlue = Mats.Opaque(_t.royalBlue, 0.2f);
+            Material clothGold = Mats.Opaque(_t.gold, 0.25f);
+            for (int i = 0; i < 3; i++)
+            {
+                float z = 5.5f + i * 4.4f;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 at = new Vector3(side * (laneHalfWidth + 2.1f), 0f, z);
+                    Prim(PrimitiveType.Cylinder, "pole", at + new Vector3(0f, 2.1f, 0f), new Vector3(0.16f, 2.1f, 0.16f), pole, transform);
+                    Prim(PrimitiveType.Cube, "flag", at + new Vector3(side * 0.55f, 3.5f, 0f), new Vector3(1.1f, 1.5f, 0.08f), (i % 2 == 0) ? clothBlue : clothGold, transform);
+                }
+            }
+
             Material obelisk = Mats.Opaque(_t.sandDark, 0.3f);
             Prim(PrimitiveType.Cube, "obeliskL", new Vector3(-laneHalfWidth - 1.6f, 2.2f, 2.4f), new Vector3(0.7f, 4.4f, 0.7f), obelisk, transform);
             Prim(PrimitiveType.Cube, "obeliskR", new Vector3(laneHalfWidth + 1.6f, 2.2f, 2.4f), new Vector3(0.7f, 4.4f, 0.7f), obelisk, transform);

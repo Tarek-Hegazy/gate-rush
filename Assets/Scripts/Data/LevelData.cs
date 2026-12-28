@@ -38,8 +38,8 @@ namespace GateRush.Data
         public int contentVersion = 1;
         public float fireRate = 2f;
         public int maxUnitsPerSide = 220;
-        public float unitSpeed = 6.2f;
-        public float enemySpeed = 4.4f;
+        public float unitSpeed = 3.2f;
+        public float enemySpeed = 1.5f;
         public float laneHalfWidth = 3.4f;
         public float baseZ = 20f;
         public int baseHp = 2200;
