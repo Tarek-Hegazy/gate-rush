@@ -42,6 +42,7 @@ jobs:
         with:
           targetPlatform: WebGL
           unityVersion: auto
+          customImage: unityci/editor:ubuntu-6000.3.31f1-webgl-4
           buildMethod: GateRush.EditorTools.BuildScript.BuildWebGL
           allowDirtyBuild: true
 
