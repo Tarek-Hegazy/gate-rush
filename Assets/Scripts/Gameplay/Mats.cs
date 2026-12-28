@@ -85,6 +85,20 @@ namespace GateRush.Gameplay
             return new Material(Transparent) { color = color };
         }
 
+
+        /// <summary>Crowd material that samples the character skin atlas, tinted per army.</summary>
+        public static Material InstancedTextured(Color tint, Texture2D tex, float smoothness = 0.18f)
+        {
+            Material m = Opaque(tint, smoothness);
+            if (tex != null)
+            {
+                if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", tex);
+                m.mainTexture = tex;
+            }
+            m.enableInstancing = true;
+            return m;
+        }
+
         public static Material Instanced(Color color)
         {
             Material m = Opaque(color, 0.18f);

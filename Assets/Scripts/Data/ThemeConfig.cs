@@ -10,21 +10,21 @@ namespace GateRush.Data
     public sealed class ThemeConfig : ScriptableObject
     {
         [Header("Sky")]
-        public Color skyTop = C(0x2F7FC4);
-        public Color skyBottom = C(0xD8ECF8);
-        public Color sunGlow = C(0xFFE7B8);
+        public Color skyTop = C(0x1E5FA8);
+        public Color skyBottom = C(0xE8D3A8);
+        public Color sunGlow = C(0xFFD79A);
 
         [Header("Ground")]
-        public Color sand = C(0xE4C289);
-        public Color sandDark = C(0xCBA268);
+        public Color sand = C(0xE3C089);
+        public Color sandDark = C(0xC49A5E);
         public Color laneStone = C(0xD9BE8C);
         public Color laneStoneDark = C(0xBF9E6C);
 
         [Header("Brand")]
-        public Color gold = C(0xF2C14E);
+        public Color gold = C(0xF5C24A);
         public Color goldLight = C(0xFFE7A8);
         public Color goldDark = C(0xA9762A);
-        public Color deepBlue = C(0x1B3F7A);
+        public Color deepBlue = C(0x14305E);
         public Color royalBlue = C(0x2A5FA8);
         public Color cream = C(0xFFF6E2);
         public Color ink = C(0x2E2110);
@@ -47,7 +47,7 @@ namespace GateRush.Data
         public Color uiGreenDark = C(0x1E8C31);
         public Color uiBlue = C(0x2A5FA8);
         public Color uiBlueDark = C(0x143A6B);
-        public Color panel = C(0x1B3F7A);
+        public Color panel = C(0x14305E);
         public Color panelLight = C(0x2F63AE);
         public Color hpFill = C(0xE33B2E);
         public Color hpBack = C(0x3A0E0A);

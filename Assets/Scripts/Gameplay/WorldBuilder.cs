@@ -231,39 +231,88 @@ namespace GateRush.Gameplay
 
         private void BuildCannonRig(float laneHalfWidth)
         {
-            Material goldMat = Mats.Opaque(_t.gold, 0.6f);
-            Material blue = Mats.Opaque(_t.deepBlue, 0.35f);
-            Material steel = Mats.Opaque(new Color(0.35f, 0.38f, 0.42f), 0.5f);
+            Material goldMat = Mats.Opaque(_t.gold, 0.62f);
+            Material goldLight = Mats.Opaque(_t.goldLight, 0.7f);
+            Material lapis = Mats.Opaque(_t.deepBlue, 0.4f);
+            Material lapisLight = Mats.Opaque(_t.royalBlue, 0.35f);
+            Material sandstone = Mats.Opaque(_t.sandDark, 0.1f);
 
-            Prim(PrimitiveType.Cube, "rail", new Vector3(0f, 0.1f, 1.9f), new Vector3(laneHalfWidth * 2f + 1.4f, 0.2f, 0.9f), blue, transform);
+            Prim(PrimitiveType.Cube, "rail", new Vector3(0f, 0.1f, 1.9f), new Vector3(laneHalfWidth * 2f + 1.4f, 0.2f, 0.9f), lapis, transform);
             Prim(PrimitiveType.Cube, "railTop", new Vector3(0f, 0.22f, 1.9f), new Vector3(laneHalfWidth * 2f + 0.2f, 0.06f, 0.5f), goldMat, transform);
-            Prim(PrimitiveType.Cube, "railCapL", new Vector3(-laneHalfWidth - 0.7f, 0.32f, 1.9f), new Vector3(0.5f, 0.7f, 0.9f), goldMat, transform);
-            Prim(PrimitiveType.Cube, "railCapR", new Vector3(laneHalfWidth + 0.7f, 0.32f, 1.9f), new Vector3(0.5f, 0.7f, 0.9f), goldMat, transform);
+            for (int i = -3; i <= 3; i++)
+            {
+                float sx = i * (laneHalfWidth / 3.2f);
+                Prim(PrimitiveType.Cube, "sleeper", new Vector3(sx, 0.16f, 1.9f), new Vector3(0.22f, 0.09f, 0.86f), sandstone, transform);
+            }
+            Prim(PrimitiveType.Cube, "railCapL", new Vector3(-laneHalfWidth - 0.7f, 0.42f, 1.9f), new Vector3(0.5f, 0.9f, 0.9f), goldMat, transform);
+            Prim(PrimitiveType.Cube, "railCapR", new Vector3(laneHalfWidth + 0.7f, 0.42f, 1.9f), new Vector3(0.5f, 0.9f, 0.9f), goldMat, transform);
+            Prim(PrimitiveType.Cube, "railCapTipL", new Vector3(-laneHalfWidth - 0.7f, 0.95f, 1.9f), new Vector3(0.26f, 0.26f, 0.26f), lapisLight, transform).transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
+            Prim(PrimitiveType.Cube, "railCapTipR", new Vector3(laneHalfWidth + 0.7f, 0.95f, 1.9f), new Vector3(0.26f, 0.26f, 0.26f), lapisLight, transform).transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
 
             var rig = new GameObject("cannon").transform;
             rig.SetParent(transform, false);
             rig.localPosition = new Vector3(0f, 0f, 1.9f);
             CannonRig = rig;
 
-            Prim(PrimitiveType.Cube, "base", new Vector3(0f, 0.42f, 0f), new Vector3(1.9f, 0.55f, 1.5f), blue, rig);
-            Prim(PrimitiveType.Cylinder, "turret", new Vector3(0f, 0.95f, 0f), new Vector3(1.0f, 0.35f, 1.0f), goldMat, rig);
+            Prim(PrimitiveType.Cube, "plinth", new Vector3(0f, 0.28f, 0f), new Vector3(2.1f, 0.16f, 1.55f), sandstone, rig);
+            Prim(PrimitiveType.Cube, "chassis", new Vector3(0f, 0.52f, 0f), new Vector3(1.95f, 0.36f, 1.4f), lapis, rig);
+            Prim(PrimitiveType.Cube, "trimL", new Vector3(-0.99f, 0.52f, 0f), new Vector3(0.05f, 0.4f, 1.44f), goldMat, rig);
+            Prim(PrimitiveType.Cube, "trimR", new Vector3(0.99f, 0.52f, 0f), new Vector3(0.05f, 0.4f, 1.44f), goldMat, rig);
+            Prim(PrimitiveType.Cube, "trimF", new Vector3(0f, 0.52f, -0.71f), new Vector3(1.98f, 0.4f, 0.05f), goldMat, rig);
+            Prim(PrimitiveType.Cube, "trimB", new Vector3(0f, 0.52f, 0.71f), new Vector3(1.98f, 0.4f, 0.05f), goldMat, rig);
 
-            GameObject barrel = Prim(PrimitiveType.Cylinder, "barrel", new Vector3(0f, 1.0f, 0.55f), new Vector3(0.62f, 0.75f, 0.62f), steel, rig);
-            barrel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            Prim(PrimitiveType.Cube, "ankhStem", new Vector3(0f, 0.5f, -0.75f), new Vector3(0.07f, 0.3f, 0.03f), goldLight, rig);
+            Prim(PrimitiveType.Cube, "ankhBar", new Vector3(0f, 0.58f, -0.75f), new Vector3(0.26f, 0.06f, 0.03f), goldLight, rig);
+            Prim(PrimitiveType.Sphere, "ankhLoop", new Vector3(0f, 0.7f, -0.75f), new Vector3(0.13f, 0.13f, 0.03f), goldLight, rig);
 
-            GameObject muzzleRing = Prim(PrimitiveType.Cylinder, "muzzleRing", new Vector3(0f, 1.0f, 1.3f), new Vector3(0.74f, 0.12f, 0.74f), goldMat, rig);
-            muzzleRing.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            Prim(PrimitiveType.Cylinder, "drum", new Vector3(0f, 0.82f, 0f), new Vector3(0.92f, 0.16f, 0.92f), goldMat, rig);
+            Prim(PrimitiveType.Cylinder, "drumBand", new Vector3(0f, 0.98f, 0f), new Vector3(0.78f, 0.08f, 0.78f), lapisLight, rig);
+            Prim(PrimitiveType.Cylinder, "drumTop", new Vector3(0f, 1.06f, 0f), new Vector3(0.7f, 0.06f, 0.7f), goldLight, rig);
+
+            float[] segR = { 0.40f, 0.34f, 0.29f };
+            float[] segZ = { -0.55f, -1.08f, -1.55f };
+            float[] segLen = { 0.34f, 0.32f, 0.3f };
+            for (int i = 0; i < 3; i++)
+            {
+                GameObject seg = Prim(PrimitiveType.Cylinder, "barrel" + i, new Vector3(0f, 1.16f, segZ[i]), new Vector3(segR[i] * 2f, segLen[i], segR[i] * 2f), i == 1 ? lapisLight : goldMat, rig);
+                seg.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                GameObject ring = Prim(PrimitiveType.Cylinder, "barrelRing" + i, new Vector3(0f, 1.16f, segZ[i] + segLen[i] + 0.03f), new Vector3((segR[i] + 0.06f) * 2f, 0.05f, (segR[i] + 0.06f) * 2f), goldLight, rig);
+                ring.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            }
+
+            GameObject mz = Prim(PrimitiveType.Cylinder, "muzzle", new Vector3(0f, 1.16f, -1.86f), new Vector3(0.84f, 0.09f, 0.84f), goldLight, rig);
+            mz.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            GameObject bore = Prim(PrimitiveType.Cylinder, "muzzleBore", new Vector3(0f, 1.16f, -1.9f), new Vector3(0.52f, 0.06f, 0.52f), lapis, rig);
+            bore.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * 45f * Mathf.Deg2Rad;
+                Vector3 pos = new Vector3(Mathf.Cos(a) * 0.44f, 1.16f + Mathf.Sin(a) * 0.44f, -1.9f);
+                GameObject petal = Prim(PrimitiveType.Cube, "petal", pos, new Vector3(0.13f, 0.24f, 0.09f), goldMat, rig);
+                petal.transform.localRotation = Quaternion.Euler(0f, 0f, -i * 45f);
+            }
+
+            Prim(PrimitiveType.Cube, "obelisk", new Vector3(0f, 1.55f, 0.52f), new Vector3(0.18f, 1.0f, 0.18f), sandstone, rig);
+            Prim(PrimitiveType.Cube, "obeliskTip", new Vector3(0f, 2.11f, 0.52f), new Vector3(0.16f, 0.16f, 0.16f), goldLight, rig).transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
+            Prim(PrimitiveType.Cube, "obeliskBand", new Vector3(0f, 1.72f, 0.52f), new Vector3(0.21f, 0.05f, 0.21f), lapisLight, rig);
 
             var muzzle = new GameObject("muzzle").transform;
             muzzle.SetParent(rig, false);
-            muzzle.localPosition = new Vector3(0f, 1.0f, 1.5f);
+            muzzle.localPosition = new Vector3(0f, 1.16f, -2.0f);
             CannonMuzzle = muzzle;
 
             for (int i = 0; i < 2; i++)
             {
-                float x = (i == 0 ? -1f : 1f) * 0.95f;
-                GameObject w = Prim(PrimitiveType.Cylinder, "wheel", new Vector3(x, 0.45f, 0f), new Vector3(0.85f, 0.16f, 0.85f), goldMat, rig);
+                float x = (i == 0 ? -1f : 1f) * 1.02f;
+                GameObject w = Prim(PrimitiveType.Cylinder, "wheel", new Vector3(x, 0.5f, 0f), new Vector3(1.0f, 0.14f, 1.0f), goldMat, rig);
                 w.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                GameObject hub = Prim(PrimitiveType.Cylinder, "hub", new Vector3(x, 0.5f, 0f), new Vector3(0.34f, 0.18f, 0.34f), lapisLight, rig);
+                hub.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                for (int k = 0; k < 6; k++)
+                {
+                    GameObject spoke = Prim(PrimitiveType.Cube, "spoke", new Vector3(x, 0.5f, 0f), new Vector3(0.1f, 0.86f, 0.1f), goldLight, rig);
+                    spoke.transform.localRotation = Quaternion.Euler(0f, 0f, k * 30f);
+                }
             }
         }
 
@@ -274,8 +323,8 @@ namespace GateRush.Gameplay
             lightGo.transform.localRotation = Quaternion.Euler(48f, -32f, 0f);
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.color = new Color(1f, 0.96f, 0.86f);
-            light.intensity = 1.15f;
+            light.color = new Color(1f, 0.93f, 0.78f);
+            light.intensity = 1.4f;
             light.shadows = LightShadows.Soft;
 
             var fillGo = new GameObject("fillLight");
@@ -288,8 +337,11 @@ namespace GateRush.Gameplay
             fill.shadows = LightShadows.None;
 
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.72f, 0.75f, 0.8f);
-            RenderSettings.fog = false;
+            RenderSettings.ambientLight = new Color(0.66f, 0.62f, 0.62f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogDensity = 0.011f;
+            RenderSettings.fogColor = new Color(_t.sand.r, _t.sand.g, _t.sand.b, 1f);
         }
     }
 }
