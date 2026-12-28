@@ -30,22 +30,27 @@ namespace GateRush.UI
         {
             ThemeConfig t = UIFactory.Theme;
 
-            Image sky = UIFactory.Panel(Root, "sky", t.skyTop, t.skyTop, 0, 0, true);
-            UIFactory.Stretch(sky.rectTransform);
+            // The diorama behind the canvas is the artwork: a warm sunset scrim keeps it readable
+            // without hiding it the way the old opaque panels did.
+            Color warmTop = new Color(t.sunGlow.r, t.sunGlow.g * 0.82f, t.sunGlow.b * 0.55f, 0.10f);
+            Color bottom = new Color(t.deepBlue.r * 0.55f, t.deepBlue.g * 0.55f, t.deepBlue.b * 0.7f, 0.88f);
+            Decor.VerticalFade(Root, "scrim", warmTop, bottom);
 
-            Image warm = UIFactory.Panel(Root, "warm", new Color(0.98f, 0.72f, 0.35f, 0.55f), new Color(0f, 0f, 0f, 0f), 0, 0, true);
-            UIFactory.At(warm.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(1200f, 900f));
+            Image halo = UIFactory.Panel(Root, "halo", new Color(t.sunGlow.r, t.sunGlow.g, t.sunGlow.b, 0.16f), new Color(0f, 0f, 0f, 0f), 0, 240, false);
+            UIFactory.At(halo.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 235f), new Vector2(900f, 620f));
 
-            Image sand = UIFactory.Panel(Root, "sand", t.sand, t.sandDark, 0, 0, true);
-            UIFactory.At(sand.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(1300f, 620f));
+            Image plate = Decor.Frame(Root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 245f), new Vector2(830f, 400f), new Color(t.deepBlue.r, t.deepBlue.g, t.deepBlue.b, 0.42f), 44);
 
             Text title = UIFactory.LabelShadowed(Root, "PHARAOH", t.fontHuge, t.goldLight, TextAnchor.MiddleCenter, true);
-            UIFactory.At(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 300f), new Vector2(900f, 130f));
+            UIFactory.At(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 340f), new Vector2(820f, 130f));
 
             Text title2 = UIFactory.LabelShadowed(Root, "ARMY", 120, t.gold, TextAnchor.MiddleCenter, true);
-            UIFactory.At(title2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 190f), new Vector2(900f, 140f));
+            UIFactory.At(title2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 232f), new Vector2(820f, 140f));
 
-            Decor.Plaque(Root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 70f), new Vector2(680f, 110f), "جيش الفراعنة", 54);
+            Image rule = UIFactory.Panel(Root, "rule", t.gold, t.goldLight, 2, 8, true);
+            UIFactory.At(rule.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 158f), new Vector2(560f, 10f));
+
+            Decor.Plaque(Root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 96f), new Vector2(680f, 110f), "جيش الفراعنة", 54);
 
             Image barBack = UIFactory.Panel(Root, "barBack", new Color(0.06f, 0.12f, 0.24f, 0.9f), t.gold, 5, 24, false);
             UIFactory.At(barBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 190f), new Vector2(760f, 62f));
