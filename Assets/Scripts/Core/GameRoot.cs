@@ -236,7 +236,7 @@ namespace GateRush.Core
             HideAll();
             Splash.Show();
             Splash.SetProgress(0.12f);
-            PoseHome();
+            PoseSplash();
             if (!_captureMode) StartCoroutine(SplashRoutine());
         }
 
@@ -437,6 +437,14 @@ namespace GateRush.Core
             _camPos = new Vector3(0f, 11.5f, -9f);
             _camRot = Quaternion.Euler(37f, 0f, 0f);
             _camFov = 40f;
+        }
+
+        /// <summary>Lower hero framing for the splash, so the pyramids, temple and cannon fill the frame.</summary>
+        private void PoseSplash()
+        {
+            _camPos = new Vector3(0f, 7.2f, -11.5f);
+            _camRot = Quaternion.Euler(21f, 0f, 0f);
+            _camFov = 46f;
         }
 
         private void PoseBattle()
