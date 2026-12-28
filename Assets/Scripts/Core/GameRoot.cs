@@ -215,7 +215,7 @@ namespace GateRush.Core
             Debug.LogError("[GateRush] unit sets: player=" + playerSet.id + " (" + playerMeshes.Length + " models) enemy=" +
                 enemySet.id + " (" + enemyMeshes.Length + " models) skins=" + (playerSkin != null) + "/" + (enemySkin != null));
             Crowd.Init(unitMesh, playerMat, enemyMat, Cam);
-            Crowd.UniformScale = usingModel ? 0.55f : 1f;
+            Crowd.UniformScale = usingModel ? 2.3f : 1f;
             Debug.LogError("[GateRush] crowd mesh: " + (usingModel ? "character-medium" : "capsule"));
 
             var fxGo = new GameObject("Fx");

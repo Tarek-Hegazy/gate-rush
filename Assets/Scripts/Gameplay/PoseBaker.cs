@@ -57,7 +57,22 @@ namespace GateRush.Gameplay
             var baked = new Mesh();
             smr.BakeMesh(baked, true);
             baked.name = "posed-" + modelPath;
-            size = smr.bounds.size;
+
+            // Normalise: 1 unit tall with the feet on y = 0, so every model of any source
+            // size stands the same height in the lane and the crowd scale stays meaningful.
+            baked.RecalculateBounds();
+            Bounds b = baked.bounds;
+            float h = Mathf.Max(b.size.y, 0.0001f);
+            Vector3[] verts = baked.vertices;
+            for (int i = 0; i < verts.Length; i++)
+            {
+                verts[i] = new Vector3(verts[i].x / h, (verts[i].y - b.min.y) / h, verts[i].z / h);
+            }
+            baked.vertices = verts;
+            baked.RecalculateBounds();
+            baked.RecalculateNormals();
+            size = Vector3.one;
+
             Object.Destroy(go);
             return baked;
         }
