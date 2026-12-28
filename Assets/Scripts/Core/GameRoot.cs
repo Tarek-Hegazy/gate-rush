@@ -65,7 +65,7 @@ namespace GateRush.Core
             go.AddComponent<GameRoot>();
         }
 
-        private void Awake()
+        private async void Awake()
         {
             I = this;
             Application.targetFrameRate = 60;
@@ -80,6 +80,10 @@ namespace GateRush.Core
 
             BuildCamera();
             BuildCanvas();
+
+            // CC0 models live in StreamingAssets; load them before the world so props can use them.
+            await GateRush.Gameplay.PropLibrary.LoadAll();
+
             BuildWorld();
             BuildGameplay();
             BuildUi();
@@ -166,9 +170,16 @@ namespace GateRush.Core
             Mesh capsule = probe.GetComponent<MeshFilter>().sharedMesh;
             UnityEngine.Object.Destroy(probe);
 
+            // Real soldier model when the CC0 pack is present, capsule otherwise.
+            Mesh unitMesh = GateRush.Gameplay.PropLibrary.FirstMesh("character-soldier");
+            bool usingModel = unitMesh != null;
+            if (!usingModel) unitMesh = capsule;
+
             Material playerMat = Mats.Instanced(Theme.playerBody);
             Material enemyMat = Mats.Instanced(Theme.enemyBody);
-            Crowd.Init(capsule, playerMat, enemyMat, Cam);
+            Crowd.Init(unitMesh, playerMat, enemyMat, Cam);
+            Crowd.UniformScale = usingModel ? 0.34f : 1f;
+            Debug.LogError("[GateRush] crowd mesh: " + (usingModel ? "character-soldier" : "capsule"));
 
             var fxGo = new GameObject("Fx");
             fxGo.transform.SetParent(transform, false);

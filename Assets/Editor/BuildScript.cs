@@ -115,43 +115,58 @@ namespace GateRush.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        // Quaternius "Stylized Nature" pack, CC0, mirrored on GitHub: no account, no purchase.
-        private const string PropBaseUrl =
-            "https://raw.githubusercontent.com/tilakpatell/tilakverse-assets/main/quaternius/stylized-nature-megakit/FBX%20(Unity)/";
+        // CC0 Kenney packs, mirrored on Kenney's own GitHub account: no account, no purchase.
+        private const string KenneyBasicScene =
+            "https://raw.githubusercontent.com/KenneyNL/Starter-Kit-Basic-Scene/main/sample/Mini%20Arena/Models/GLB%20format/";
+        private const string KenneyCity =
+            "https://raw.githubusercontent.com/KenneyNL/Starter-Kit-City-Builder/main/models/";
 
         private static readonly string[] PropFiles =
         {
-            "DeadTree_1", "DeadTree_2", "DeadTree_3", "Bush_Large", "Fern_1",
-            "Rock_Big_1", "Rock_Medium_1", "Grass_Common_Tall"
+            "character-soldier", "column", "column-damaged", "statue", "banner", "bricks"
         };
 
-        /// <summary>Pulls the CC0 prop models into Resources so the build ships real meshes, not just primitives.</summary>
+        private static readonly string[] CityFiles =
+        {
+            "building-small-a", "building-small-b", "grass-trees"
+        };
+
+        /// <summary>Pulls the CC0 models into StreamingAssets so the WebGL build ships real meshes.</summary>
         private static void FetchCc0Props()
         {
-            const string dir = "Assets/Resources/Nature";
-            if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
-            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/Resources", "Nature");
+            const string dir = "Assets/StreamingAssets/Models";
+            if (!AssetDatabase.IsValidFolder("Assets/StreamingAssets")) AssetDatabase.CreateFolder("Assets", "StreamingAssets");
+            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/StreamingAssets", "Models");
 
             int fetched = 0;
+            int wanted = PropFiles.Length + CityFiles.Length;
             using (var client = new System.Net.WebClient())
             {
-                foreach (string name in PropFiles)
-                {
-                    string path = dir + "/" + name + ".fbx";
-                    if (File.Exists(path)) { fetched++; continue; }
-                    try
-                    {
-                        client.DownloadFile(PropBaseUrl + name + ".fbx", path);
-                        fetched++;
-                    }
-                    catch (Exception e)
-                    {
-                        Debug.LogWarning("[GateRush] prop download failed for " + name + ": " + e.Message);
-                    }
-                }
+                fetched += DownloadAll(client, KenneyBasicScene, PropFiles, dir);
+                fetched += DownloadAll(client, KenneyCity, CityFiles, dir);
             }
             AssetDatabase.Refresh();
-            Debug.Log("[GateRush] CC0 props available: " + fetched + "/" + PropFiles.Length);
+            Debug.Log("[GateRush] CC0 models available: " + fetched + "/" + wanted);
+        }
+
+        private static int DownloadAll(System.Net.WebClient client, string baseUrl, string[] names, string dir)
+        {
+            int ok = 0;
+            foreach (string name in names)
+            {
+                string path = dir + "/" + name + ".glb";
+                if (File.Exists(path)) { ok++; continue; }
+                try
+                {
+                    client.DownloadFile(baseUrl + name + ".glb", path);
+                    ok++;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[GateRush] model download failed for " + name + ": " + e.Message);
+                }
+            }
+            return ok;
         }
 
         /// <summary>

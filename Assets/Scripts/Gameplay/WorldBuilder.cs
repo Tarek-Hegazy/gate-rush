@@ -121,68 +121,31 @@ namespace GateRush.Gameplay
             {
                 float side = i % 2 == 0 ? -1f : 1f;
                 Vector3 at = new Vector3(side * (laneHalfWidth + 2.4f), 0f, 6f + i * 6.5f);
-                if (!PlaceProp(i % 2 == 0 ? "DeadTree_1" : "DeadTree_2", at, 0.55f))
+                if (PropLibrary.Spawn(i % 2 == 0 ? "column" : "column-damaged", transform, at, 1.5f, i * 35f) == null)
                 {
                     CreatePalm(at);
                 }
             }
 
-            // CC0 props (Quaternius Stylized Nature) dress the dunes and the temple approach.
-            PlaceProp("Rock_Big_1", new Vector3(-laneHalfWidth - 7.5f, 0f, 9f), 0.5f);
-            PlaceProp("Rock_Medium_1", new Vector3(laneHalfWidth + 7.2f, 0f, 13f), 0.45f);
-            PlaceProp("Bush_Large", new Vector3(-laneHalfWidth - 5.4f, 0f, 15.5f), 0.5f);
-            PlaceProp("Bush_Large", new Vector3(laneHalfWidth + 5.2f, 0f, 7.5f), 0.45f);
-            PlaceProp("Fern_1", new Vector3(-laneHalfWidth - 2.6f, 0f, 3.2f), 0.4f);
-            PlaceProp("Grass_Common_Tall", new Vector3(laneHalfWidth + 2.6f, 0f, 4.4f), 0.35f);
-            PlaceProp("Rock_Big_1", new Vector3(-laneHalfWidth - 12f, 0f, baseZ + 8f), 0.8f);
-            PlaceProp("Rock_Medium_1", new Vector3(laneHalfWidth + 12f, 0f, baseZ + 6f), 0.7f);
+            // CC0 Kenney models dress the approach: columns, a statue, banners and the enemy city.
+            PropLibrary.Spawn("column", transform, new Vector3(-laneHalfWidth - 3.2f, 0f, 12f), 1.6f, 0f);
+            PropLibrary.Spawn("column", transform, new Vector3(laneHalfWidth + 3.2f, 0f, 12f), 1.6f, 0f);
+            PropLibrary.Spawn("column-damaged", transform, new Vector3(-laneHalfWidth - 4.4f, 0f, 6.5f), 1.4f, 25f);
+            PropLibrary.Spawn("statue", transform, new Vector3(laneHalfWidth + 4.6f, 0f, 7.5f), 1.5f, -20f);
+            PropLibrary.Spawn("banner", transform, new Vector3(-laneHalfWidth - 2.4f, 0f, 4.6f), 1.5f, 0f);
+            PropLibrary.Spawn("banner", transform, new Vector3(laneHalfWidth + 2.4f, 0f, 4.6f), 1.5f, 0f);
+            PropLibrary.Spawn("bricks", transform, new Vector3(-laneHalfWidth - 6.2f, 0f, 16f), 1.2f, 40f);
 
-            for (int i = 0; i < 3; i++)
-            {
-                float z = 4.5f + i * 3.2f;
-                CreateSoldier(new Vector3(-laneHalfWidth - 1.05f, 0f, z), true);
-                CreateSoldier(new Vector3(laneHalfWidth + 1.05f, 0f, z), true);
-            }
-
-            // Banner poles flanking the lane add the blue/gold colour the mockup leans on.
-            Material pole = Mats.Opaque(_t.goldDark, 0.4f);
-            Material clothBlue = Mats.Opaque(_t.royalBlue, 0.2f);
-            Material clothGold = Mats.Opaque(_t.gold, 0.25f);
-            for (int i = 0; i < 3; i++)
-            {
-                float z = 5.5f + i * 4.4f;
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    Vector3 at = new Vector3(side * (laneHalfWidth + 2.1f), 0f, z);
-                    Prim(PrimitiveType.Cylinder, "pole", at + new Vector3(0f, 2.1f, 0f), new Vector3(0.16f, 2.1f, 0.16f), pole, transform);
-                    Prim(PrimitiveType.Cube, "flag", at + new Vector3(side * 0.55f, 3.5f, 0f), new Vector3(1.1f, 1.5f, 0.08f), (i % 2 == 0) ? clothBlue : clothGold, transform);
-                }
-            }
+            // The enemy city sits behind the temple: the thing the army is marching to break.
+            PropLibrary.Spawn("building-small-a", transform, new Vector3(-7.5f, 0f, baseZ + 12f), 2.2f, 18f);
+            PropLibrary.Spawn("building-small-b", transform, new Vector3(7.8f, 0f, baseZ + 14f), 2.4f, -22f);
+            PropLibrary.Spawn("building-small-a", transform, new Vector3(-1.5f, 0f, baseZ + 22f), 2.8f, 8f);
+            PropLibrary.Spawn("grass-trees", transform, new Vector3(laneHalfWidth + 9.5f, 0f, baseZ + 6f), 1.6f, 0f);
+            PropLibrary.Spawn("grass-trees", transform, new Vector3(-laneHalfWidth - 10f, 0f, baseZ + 4f), 1.5f, 0f);
 
             Material obelisk = Mats.Opaque(_t.sandDark, 0.3f);
             Prim(PrimitiveType.Cube, "obeliskL", new Vector3(-laneHalfWidth - 1.6f, 2.2f, 2.4f), new Vector3(0.7f, 4.4f, 0.7f), obelisk, transform);
             Prim(PrimitiveType.Cube, "obeliskR", new Vector3(laneHalfWidth + 1.6f, 2.2f, 2.4f), new Vector3(0.7f, 4.4f, 0.7f), obelisk, transform);
-        }
-
-        /// <summary>Instantiates a CC0 model from Resources; returns false when the model is missing.</summary>
-        private bool PlaceProp(string resourceName, Vector3 pos, float scale)
-        {
-            GameObject prefab = Resources.Load<GameObject>("Nature/" + resourceName);
-            if (prefab == null) return false;
-
-            GameObject go = Instantiate(prefab, transform);
-            go.name = "prop_" + resourceName;
-            go.transform.localPosition = pos;
-            go.transform.localScale = Vector3.one * scale;
-            go.transform.localRotation = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f);
-
-            // The pack's own flat colours read better than one tint per prop; just make sure the
-            // renderers cast shadows like the rest of the diorama.
-            foreach (var mr in go.GetComponentsInChildren<MeshRenderer>())
-            {
-                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-            }
-            return true;
         }
 
         private void CreateSoldier(Vector3 pos, bool player)

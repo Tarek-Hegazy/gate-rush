@@ -16,6 +16,9 @@ namespace GateRush.Gameplay
         private Material _enemyMat;
         private Camera _cam;
 
+        /// <summary>Model meshes are authored at a different size than the placeholder capsule.</summary>
+        public float UniformScale = 1f;
+
         private readonly Matrix4x4[] _buffer = new Matrix4x4[Batch];
 
         public void Init(Mesh mesh, Material playerMat, Material enemyMat, Camera cam)
@@ -43,7 +46,7 @@ namespace GateRush.Gameplay
                 p.y += bob;
 
                 Quaternion rot = Quaternion.Euler(0f, 0f, Mathf.Sin(time * 6f + units[i].bobPhase) * 4f);
-                float s = units[i].scale;
+                float s = units[i].scale * UniformScale;
                 Vector3 scale = new Vector3(s, s * squash, s);
                 _buffer[filled++] = Matrix4x4.TRS(p, rot, scale);
 
