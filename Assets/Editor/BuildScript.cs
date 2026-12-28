@@ -41,7 +41,6 @@ namespace GateRush.EditorTools
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
-            PlayerSettings.MTRendering = true;
 
             Directory.CreateDirectory("build/Android");
             BuildPlayerOptions options = new BuildPlayerOptions

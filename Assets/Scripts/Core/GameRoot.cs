@@ -103,8 +103,8 @@ namespace GateRush.Core
             Cam.allowMSAA = true;
             camGo.AddComponent<AudioListener>();
 
-            _camPos = new Vector3(0f, 13f, -14f);
-            _camRot = Quaternion.Euler(22f, 0f, 0f);
+            _camPos = new Vector3(0f, 11.5f, -9f);
+            _camRot = Quaternion.Euler(37f, 0f, 0f);
             _camFov = 40f;
             ApplyCamera();
         }
@@ -425,16 +425,16 @@ namespace GateRush.Core
 
         private void PoseHome()
         {
-            _camPos = new Vector3(0f, 13f, -14f);
-            _camRot = Quaternion.Euler(22f, 0f, 0f);
+            _camPos = new Vector3(0f, 11.5f, -9f);
+            _camRot = Quaternion.Euler(37f, 0f, 0f);
             _camFov = 40f;
         }
 
         private void PoseBattle()
         {
-            _camPos = new Vector3(0f, 9f, -5.5f);
-            _camRot = Quaternion.Euler(29f, 0f, 0f);
-            _camFov = 46f;
+            _camPos = new Vector3(0f, 8f, -4.5f);
+            _camRot = Quaternion.Euler(35.7f, 0f, 0f);
+            _camFov = 42f;
         }
 
         private void ApplyCamera()
@@ -543,6 +543,7 @@ namespace GateRush.Core
                     LevelNumber = 12;
                     StartLevel(LevelNumber);
                     Battle.FastForward(4f);
+                    Battle.Stop();
                     State = ScreenState.Result;
                     Hud.Hide();
                     Result.Show(true, 3, 1250, false, 30);
@@ -552,6 +553,7 @@ namespace GateRush.Core
                     LevelNumber = 12;
                     StartLevel(LevelNumber);
                     Battle.FastForward(4f);
+                    Battle.Stop();
                     State = ScreenState.Result;
                     Hud.Hide();
                     Result.Show(false, 0, 120, true, 30);

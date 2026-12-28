@@ -41,7 +41,7 @@ namespace GateRush.Data
         public float unitSpeed = 6.2f;
         public float enemySpeed = 4.4f;
         public float laneHalfWidth = 3.4f;
-        public float baseZ = 34f;
+        public float baseZ = 26f;
         public int baseHp = 2200;
         public int damagePerUnit = 10;
         public float hpGrowthPerLevel = 1.15f;

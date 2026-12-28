@@ -31,13 +31,11 @@ for (const screen of screens) {
 
   await page.goto(`${base}?capture=${screen}`, { waitUntil: 'load', timeout: 180000 });
 
-  try {
-    await page.waitForFunction(() => window.__gateRushReady === true, null, { timeout: 180000 });
-  } catch (e) {
-    console.log(`[shoot] ${screen}: ready flag not seen, capturing anyway`);
-  }
+  await page
+    .waitForFunction(() => !!document.querySelector('#unity-canvas'), null, { timeout: 120000 })
+    .catch(() => console.log(`[shoot] ${screen}: canvas not found`));
 
-  await page.waitForTimeout(3000);
+  await page.waitForTimeout(16000);
   await page.screenshot({ path: `shots/${screen}.png` });
   console.log(`[shoot] captured ${screen}${errors.length ? ' errors: ' + errors.slice(0, 3).join(' | ') : ''}`);
   await page.close();
