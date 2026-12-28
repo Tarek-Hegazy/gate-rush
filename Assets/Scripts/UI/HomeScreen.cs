@@ -61,9 +61,12 @@ namespace GateRush.UI
             UIFactory.At(PlayButton.rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(30f, -150f), new Vector2(620f, 196f));
             PlayButton.button.onClick.AddListener(() => { if (OnPlay != null) OnPlay(); });
 
-            Image triangle = UIFactory.Panel(PlayButton.rt, "triangle", t.cream, t.cream, 0, 8, false);
-            UIFactory.At(triangle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-236f, 0f), new Vector2(48f, 48f));
-            triangle.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            var triNode = UIFactory.Node("playIcon", PlayButton.rt);
+            var tri = triNode.gameObject.AddComponent<Image>();
+            tri.sprite = Decor.TriangleSprite(t.cream);
+            tri.preserveAspect = true;
+            tri.raycastTarget = false;
+            UIFactory.At(tri.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-250f, 0f), new Vector2(74f, 74f));
 
             Image plaque = Decor.Frame(Root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -310f), new Vector2(430f, 96f), t.deepBlue, 30);
             Image shield = UIFactory.Panel(plaque.transform, "shield", t.gold, t.goldDark, 3, 22, true);

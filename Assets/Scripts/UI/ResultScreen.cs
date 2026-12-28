@@ -14,6 +14,7 @@ namespace GateRush.UI
         private Text _title;
         private Image[] _stars;
         private Text _rewardLabel;
+        private Image _rewardFrame;
         private Text _rewardValue;
         private ButtonRef _primary;
         private ButtonRef _secondary;
@@ -33,6 +34,7 @@ namespace GateRush.UI
                 _stars[i].color = i < stars ? Color.white : new Color(1f, 1f, 1f, 0.18f);
             }
 
+            _rewardFrame.gameObject.SetActive(won);
             _rewardLabel.gameObject.SetActive(won);
             _rewardValue.gameObject.SetActive(won);
             _rewardValue.text = "+" + ArabicText.Number(gold);
@@ -68,6 +70,7 @@ namespace GateRush.UI
             }
 
             Image reward = Decor.Frame(Root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -620f), new Vector2(620f, 118f), t.panel, 30);
+            _rewardFrame = reward.transform.parent.GetComponent<Image>();
             Decor.AddCoin(reward.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-190f, 0f), 78f);
             _rewardLabel = UIFactory.LabelShadowed(reward.transform, UIFactory.T("العملات المكتسبة"), 32, t.cream, TextAnchor.MiddleCenter, true);
             UIFactory.At(_rewardLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(40f, 22f), new Vector2(420f, 40f));

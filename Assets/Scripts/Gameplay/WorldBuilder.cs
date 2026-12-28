@@ -112,9 +112,30 @@ namespace GateRush.Gameplay
                 CreatePalm(new Vector3(side * (laneHalfWidth + 2.4f), 0f, 6f + i * 6.5f));
             }
 
+            for (int i = 0; i < 3; i++)
+            {
+                float z = 4.5f + i * 3.2f;
+                CreateSoldier(new Vector3(-laneHalfWidth - 1.05f, 0f, z), true);
+                CreateSoldier(new Vector3(laneHalfWidth + 1.05f, 0f, z), true);
+            }
+
             Material obelisk = Mats.Opaque(_t.sandDark, 0.3f);
             Prim(PrimitiveType.Cube, "obeliskL", new Vector3(-laneHalfWidth - 1.6f, 2.2f, 2.4f), new Vector3(0.7f, 4.4f, 0.7f), obelisk, transform);
             Prim(PrimitiveType.Cube, "obeliskR", new Vector3(laneHalfWidth + 1.6f, 2.2f, 2.4f), new Vector3(0.7f, 4.4f, 0.7f), obelisk, transform);
+        }
+
+        private void CreateSoldier(Vector3 pos, bool player)
+        {
+            Color body = player ? _t.playerBody : _t.enemyBody;
+            Color dark = player ? _t.playerDark : _t.enemyDark;
+            Material cloth = Mats.Opaque(body, 0.22f);
+            Material trim = Mats.Opaque(_t.gold, 0.35f);
+
+            Prim(PrimitiveType.Capsule, "soldier", pos + new Vector3(0f, 0.95f, 0f), new Vector3(0.78f, 0.62f, 0.78f), cloth, transform);
+            Prim(PrimitiveType.Sphere, "head", pos + new Vector3(0f, 1.62f, 0f), Vector3.one * 0.5f, trim, transform);
+            Prim(PrimitiveType.Cylinder, "shield", pos + new Vector3(player ? -0.42f : 0.42f, 0.85f, 0.3f), new Vector3(0.42f, 0.06f, 0.42f), Mats.Opaque(_t.royalBlue, 0.3f), transform)
+                .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            Prim(PrimitiveType.Cube, "belt", pos + new Vector3(0f, 0.72f, 0f), new Vector3(0.84f, 0.1f, 0.84f), Mats.Opaque(dark, 0.3f), transform);
         }
 
         private void CreatePyramid(Vector3 pos, float width, float height, Material mat)

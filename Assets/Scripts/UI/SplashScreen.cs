@@ -61,7 +61,7 @@ namespace GateRush.UI
             _barFill.rectTransform.offsetMin = new Vector2(6f, 6f);
             _barFill.rectTransform.offsetMax = new Vector2(-6f, -6f);
 
-            _status = UIFactory.LabelShadowed(Root, UIFactory.T("جاري التحميل..."), t.fontSmall, t.cream, TextAnchor.MiddleCenter, true);
+            _status = UIFactory.LabelShadowed(Root, UIFactory.T("جاري التحميل..."), t.fontSmall + 6, t.cream, TextAnchor.MiddleCenter, true);
             UIFactory.At(_status.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(760f, 50f));
 
             _version = UIFactory.Label(Root, "v0.1.0", t.fontSmall - 6, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleCenter, false);

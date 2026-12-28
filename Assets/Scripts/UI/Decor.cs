@@ -35,6 +35,31 @@ namespace GateRush.UI
             return img;
         }
 
+        /// <summary>Filled play triangle, so the home button reads as play instead of a rotated square.</summary>
+        public static Sprite TriangleSprite(Color fill)
+        {
+            const int size = 128;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Bilinear;
+            var px = new Color32[size * size];
+            float h = size * 0.9f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float ny = Mathf.Abs(y - size * 0.5f) / (size * 0.5f);
+                    float edge = size * 0.12f + (1f - ny) * h * 0.5f;
+                    bool inside = x >= size * 0.5f - h * 0.28f && x <= size * 0.5f - h * 0.28f + edge;
+                    Color c = fill;
+                    c.a = inside ? 1f : 0f;
+                    px[y * size + x] = c;
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+        }
+
         public static Sprite StarSprite(Color fill, Color edge)
         {
             const int size = 128;
@@ -142,7 +167,7 @@ namespace GateRush.UI
             RectTransform rt = UIFactory.Node("dim", parent);
             UIFactory.Stretch(rt);
             var img = rt.gameObject.AddComponent<Image>();
-            img.color = new Color(0.02f, 0.05f, 0.12f, 0.72f);
+            img.color = new Color(0.02f, 0.05f, 0.12f, 0.84f);
             img.raycastTarget = true;
             return img;
         }

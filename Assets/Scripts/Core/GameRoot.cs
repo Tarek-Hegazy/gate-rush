@@ -111,9 +111,9 @@ namespace GateRush.Core
             Cam.allowMSAA = true;
             camGo.AddComponent<AudioListener>();
 
-            _camPos = new Vector3(0f, 11.5f, -9f);
-            _camRot = Quaternion.Euler(37f, 0f, 0f);
-            _camFov = 40f;
+            _camPos = new Vector3(0f, 6.4f, -13.5f);
+            _camRot = Quaternion.Euler(16f, 0f, 0f);
+            _camFov = 52f;
             ApplyCamera();
         }
 
@@ -442,16 +442,16 @@ namespace GateRush.Core
         /// <summary>Lower hero framing for the splash, so the pyramids, temple and cannon fill the frame.</summary>
         private void PoseSplash()
         {
-            _camPos = new Vector3(0f, 7.2f, -11.5f);
-            _camRot = Quaternion.Euler(21f, 0f, 0f);
-            _camFov = 46f;
+            _camPos = new Vector3(0f, 4.6f, -15.5f);
+            _camRot = Quaternion.Euler(11f, 0f, 0f);
+            _camFov = 55f;
         }
 
         private void PoseBattle()
         {
-            _camPos = new Vector3(0f, 8f, -4.5f);
-            _camRot = Quaternion.Euler(35.7f, 0f, 0f);
-            _camFov = 42f;
+            _camPos = new Vector3(0f, 9.2f, -6.5f);
+            _camRot = Quaternion.Euler(27f, 0f, 0f);
+            _camFov = 48f;
         }
 
         private void ApplyCamera()
@@ -564,7 +564,8 @@ namespace GateRush.Core
                 case "game":
                     LevelNumber = 12;
                     StartLevel(LevelNumber);
-                    Battle.FastForward(16f);
+                    // Stop a few seconds in, while the lane is full: gates, armies and the temple all on screen.
+                    Battle.FastForward(6f);
                     break;
 
                 case "win":
