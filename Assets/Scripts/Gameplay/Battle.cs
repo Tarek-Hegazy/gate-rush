@@ -332,7 +332,7 @@ namespace GateRush.Gameplay
 
         private void MovePlayers(float dt)
         {
-            Separate(_players, _playerCount, 0.56f);
+            Separate(_players, _playerCount, 0.85f);
             for (int i = 0; i < _playerCount; i++)
             {
                 if (!_players[i].alive) continue;
@@ -439,7 +439,7 @@ namespace GateRush.Gameplay
 
         private void MoveEnemies(float dt)
         {
-            Separate(_enemies, _enemyCount, 0.62f);
+            Separate(_enemies, _enemyCount, 0.95f);
             for (int i = 0; i < _enemyCount; i++)
             {
                 if (!_enemies[i].alive) continue;

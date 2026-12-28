@@ -186,7 +186,7 @@ namespace GateRush.Core
             Mesh[] enemyMeshes = GateRush.Data.UnitCatalog.LoadMeshes(enemySet, out enemyOk, out enemyMats);
             Crowd.SkinnedModels = playerSet.models;
             Crowd.EnemySkinnedModels = enemySet.models;
-            Crowd.SkinnedCount = 96;
+            Crowd.SkinnedCount = 44;
             // Polyfork characters are vertex-coloured with no texture, so give the crowd a
             // shader that actually reads COLOR_0 instead of the model's glTF material.
             playerMats = new Material[Mathf.Max(1, playerMeshes.Length)];
@@ -207,7 +207,7 @@ namespace GateRush.Core
             Debug.LogError("[GateRush] unit sets: player=" + playerSet.id + " (" + playerMeshes.Length + " models) enemy=" +
                 enemySet.id + " (" + enemyMeshes.Length + " models) skins=" + (playerSkin != null) + "/" + (enemySkin != null));
             Crowd.Init(unitMesh, playerMat, enemyMat, Cam);
-            Crowd.UniformScale = usingModel ? 2.0f : 1f;
+            Crowd.UniformScale = usingModel ? 2.7f : 1f;
             Debug.LogError("[GateRush] crowd mesh: " + (usingModel ? "character-medium" : "capsule"));
 
             var fxGo = new GameObject("Fx");

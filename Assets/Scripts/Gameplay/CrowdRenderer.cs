@@ -31,6 +31,9 @@ namespace GateRush.Gameplay
         public string[] EnemySkinnedModels;
         public int SkinnedCount;
 
+        /// <summary>How many units the renderer draws at once.</summary>
+        public int MaxVisible = 44;
+
         private readonly System.Collections.Generic.List<SkinnedMeshRenderer> _skinnedPlayer =
             new System.Collections.Generic.List<SkinnedMeshRenderer>();
         private readonly System.Collections.Generic.List<SkinnedMeshRenderer> _skinnedEnemy =
@@ -138,6 +141,7 @@ namespace GateRush.Gameplay
                 for (int i = 0; i < count; i++)
                 {
                     if (!units[i].alive) continue;
+                    if (i >= MaxVisible) continue;
                     if (i < skinnedUsed) continue;
                     int models = PhasesPerModel > 0 ? Mathf.Max(1, n / PhasesPerModel) : n;
                     int step = PhasesPerModel > 1 ? ((int)(time * 9f)) % PhasesPerModel : 0;
