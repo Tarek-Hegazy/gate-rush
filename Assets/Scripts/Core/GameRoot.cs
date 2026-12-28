@@ -115,9 +115,9 @@ namespace GateRush.Core
             Cam.allowMSAA = true;
             camGo.AddComponent<AudioListener>();
 
-            _camPos = new Vector3(0f, 4.9f, -7.5f);
-            _camRot = Quaternion.Euler(7f, 0f, 0f);
-            _camFov = 56f;
+            _camPos = new Vector3(0f, 7.6f, -11.2f);
+            _camRot = Quaternion.Euler(13f, 0f, 0f);
+            _camFov = 50f;
             ApplyCamera();
         }
 
@@ -452,24 +452,24 @@ namespace GateRush.Core
 
         private void PoseHome()
         {
-            _camPos = new Vector3(0f, 4.9f, -7.5f);
-            _camRot = Quaternion.Euler(7f, 0f, 0f);
-            _camFov = 56f;
+            _camPos = new Vector3(0f, 7.6f, -11.2f);
+            _camRot = Quaternion.Euler(13f, 0f, 0f);
+            _camFov = 50f;
         }
 
         /// <summary>Lower hero framing for the splash, so the pyramids, temple and cannon fill the frame.</summary>
         private void PoseSplash()
         {
-            _camPos = new Vector3(0f, 4.2f, -12.5f);
-            _camRot = Quaternion.Euler(5f, 0f, 0f);
-            _camFov = 58f;
+            _camPos = new Vector3(0f, 5.6f, -15.5f);
+            _camRot = Quaternion.Euler(9f, 0f, 0f);
+            _camFov = 54f;
         }
 
         private void PoseBattle()
         {
-            _camPos = new Vector3(0f, 9.2f, -6.5f);
-            _camRot = Quaternion.Euler(27f, 0f, 0f);
-            _camFov = 48f;
+            _camPos = new Vector3(0f, 11.4f, -9.8f);
+            _camRot = Quaternion.Euler(30f, 0f, 0f);
+            _camFov = 45f;
         }
 
         private void ApplyCamera()

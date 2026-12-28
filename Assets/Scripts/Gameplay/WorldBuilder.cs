@@ -40,52 +40,70 @@ namespace GateRush.Gameplay
 
         private void BuildSky(float baseZ)
         {
-            var tex = new Texture2D(2, 128, TextureFormat.RGBA32, false);
+            var tex = new Texture2D(2, 256, TextureFormat.RGBA32, false);
             tex.wrapMode = TextureWrapMode.Clamp;
-            for (int y = 0; y < 128; y++)
+            tex.filterMode = FilterMode.Bilinear;
+            for (int y = 0; y < 256; y++)
             {
-                float t = y / 127f;
-                Color c = Color.Lerp(_t.skyBottom, _t.skyTop, Mathf.Pow(t, 0.85f));
+                float t = y / 255f;
+                Color c = t < 0.42f
+                    ? Color.Lerp(_t.sand * 1.06f, _t.skyBottom, Mathf.Pow(t / 0.42f, 0.7f))
+                    : Color.Lerp(_t.skyBottom, _t.skyTop, Mathf.Pow((t - 0.42f) / 0.58f, 1.25f));
                 tex.SetPixel(0, y, c);
                 tex.SetPixel(1, y, c);
             }
             tex.Apply();
-
-            Shader skyShader = Shader.Find("Unlit/Texture");
-            if (skyShader == null) skyShader = Shader.Find("Sprites/Default");
-            var mat = new Material(skyShader);
+            var mat = Mats.Flat(Color.white);
+            if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", tex);
             mat.mainTexture = tex;
-            if (mat.HasProperty("_Color")) mat.color = Color.white;
 
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             quad.name = "sky";
             Destroy(quad.GetComponent<Collider>());
             quad.transform.SetParent(transform, false);
             quad.transform.localPosition = new Vector3(0f, 18f, baseZ + 72f);
-            quad.transform.localScale = new Vector3(170f, 100f, 1f);
+            quad.transform.localScale = new Vector3(190f, 110f, 1f);
             var qmr = quad.GetComponent<MeshRenderer>();
             qmr.sharedMaterial = mat;
             qmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            var sun = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            sun.name = "sun";
-            Destroy(sun.GetComponent<Collider>());
-            sun.transform.SetParent(transform, false);
-            sun.transform.localPosition = new Vector3(-10f, 26f, baseZ + 64f);
-            sun.transform.localScale = Vector3.one * 15f;
-            var smr = sun.GetComponent<MeshRenderer>();
-            smr.sharedMaterial = Mats.Flat(_t.sunGlow);
-            smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Texture2D glowTex = RadialGlow(256, 2.1f);
+            Material glowMat = new Material(Shader.Find("Sprites/Default"));
+            glowMat.mainTexture = glowTex;
+            glowMat.color = new Color(_t.sunGlow.r, _t.sunGlow.g, _t.sunGlow.b, 0.85f);
 
-            var glow = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            glow.name = "sunGlow";
-            Destroy(glow.GetComponent<Collider>());
-            glow.transform.SetParent(transform, false);
-            glow.transform.localPosition = new Vector3(-10f, 26f, baseZ + 66f);
-            glow.transform.localScale = Vector3.one * 26f;
-            var gmr = glow.GetComponent<MeshRenderer>();
-            gmr.sharedMaterial = Mats.Clear(new Color(_t.sunGlow.r, _t.sunGlow.g, _t.sunGlow.b, 0.22f));
-            gmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            for (int i = 0; i < 2; i++)
+            {
+                var g = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                g.name = i == 0 ? "sunHalo" : "sunCore";
+                Destroy(g.GetComponent<Collider>());
+                g.transform.SetParent(transform, false);
+                g.transform.localPosition = new Vector3(-11f, 25f, baseZ + (i == 0 ? 66f : 65.5f));
+                g.transform.localScale = Vector3.one * (i == 0 ? 46f : 20f);
+                var mr = g.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = i == 0 ? glowMat : new Material(glowMat) { color = new Color(1f, 0.98f, 0.9f, 1f) };
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+        }
+
+        /// <summary>Radial falloff texture for the sun glow.</summary>
+        public static Texture2D RadialGlow(int size, float power)
+        {
+            var t = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            t.wrapMode = TextureWrapMode.Clamp;
+            float c = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) / c;
+                    float a = Mathf.Pow(Mathf.Clamp01(1f - d), power);
+                    t.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            }
+            t.Apply();
+            return t;
         }
 
         private void BuildGround(float baseZ, float laneHalfWidth)
@@ -187,45 +205,131 @@ namespace GateRush.Gameplay
             go.AddComponent<MeshRenderer>().sharedMaterial = mat;
         }
 
-        private void CreatePalm(Vector3 pos)
-        {
-            Material trunk = Mats.Opaque(new Color(0.45f, 0.31f, 0.18f), 0.05f);
-            Material leaf = Mats.Opaque(new Color(0.24f, 0.52f, 0.24f), 0.05f);
-            Prim(PrimitiveType.Cylinder, "trunk", pos + new Vector3(0f, 2.2f, 0f), new Vector3(0.28f, 2.2f, 0.28f), trunk, transform);
-            for (int i = 0; i < 6; i++)
-            {
-                float a = i * 60f;
-                GameObject l = Prim(PrimitiveType.Cube, "leaf", pos + new Vector3(Mathf.Cos(a * Mathf.Deg2Rad) * 1.1f, 4.4f, Mathf.Sin(a * Mathf.Deg2Rad) * 1.1f), new Vector3(2.6f, 0.1f, 0.7f), leaf, transform);
-                l.transform.localRotation = Quaternion.Euler(0f, a, -12f);
-            }
-        }
-
         private void BuildTemple(float baseZ, float laneHalfWidth)
         {
-            Material wall = Mats.Opaque(_t.sandDark, 0.05f);
+            Material wall = Mats.Opaque(_t.sandDark, 0.06f);
+            Material wallLight = Mats.Opaque(_t.sand, 0.08f);
             Material goldMat = Mats.Opaque(_t.gold, 0.55f);
+            Material goldLight = Mats.Opaque(_t.goldLight, 0.6f);
             Material blue = Mats.Opaque(_t.deepBlue, 0.35f);
+            Material blueLight = Mats.Opaque(_t.royalBlue, 0.3f);
 
             var root = new GameObject("temple").transform;
             root.SetParent(transform, false);
             root.localPosition = new Vector3(0f, 0f, baseZ + 1.2f);
             BaseAnchor = root;
 
-            Prim(PrimitiveType.Cube, "body", new Vector3(0f, 3.2f, 0f), new Vector3(11f, 6.4f, 5f), wall, root);
-            Prim(PrimitiveType.Cube, "cornice", new Vector3(0f, 6.7f, 0f), new Vector3(11.8f, 0.7f, 5.4f), goldMat, root);
-            Prim(PrimitiveType.Cube, "door", new Vector3(0f, 1.9f, -2.55f), new Vector3(3f, 3.8f, 0.3f), blue, root);
-            Prim(PrimitiveType.Cube, "doorGold", new Vector3(0f, 3.95f, -2.7f), new Vector3(3.4f, 0.35f, 0.35f), goldMat, root);
-
-            for (int i = 0; i < 4; i++)
+            // --- two battered pylon towers ---
+            for (int side = -1; side <= 1; side += 2)
             {
-                float x = (i % 2 == 0 ? -1f : 1f) * (i < 2 ? 3.1f : 4.6f);
-                Prim(PrimitiveType.Cylinder, "col", new Vector3(x, 2.4f, -2.4f), new Vector3(0.45f, 2.4f, 0.45f), goldMat, root);
+                float tx = side * 3.9f;
+                float w = 4.2f;
+                for (int s = 0; s < 4; s++)
+                {
+                    float y = 0.95f + s * 1.9f;
+                    Prim(PrimitiveType.Cube, "pylon", new Vector3(tx, y, 0f), new Vector3(w, 1.9f, 4.2f), s % 2 == 0 ? wall : wallLight, root);
+                    w -= 0.16f;
+                }
+
+                // cavetto cornice: a wider cap and a rolled edge
+                Prim(PrimitiveType.Cube, "corniceCap", new Vector3(tx, 7.75f, 0f), new Vector3(3.9f, 0.45f, 4.5f), goldMat, root);
+                GameObject roll = Prim(PrimitiveType.Cylinder, "corniceRoll", new Vector3(tx, 8.05f, 0f), new Vector3(0.7f, 2.2f, 0.7f), goldLight, root);
+                roll.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+
+                // painted hieroglyph band on the tower face
+                Prim(PrimitiveType.Cube, "glyphBand", new Vector3(tx, 3.4f, -2.16f), new Vector3(3.2f, 1.5f, 0.08f), blue, root);
+                Prim(PrimitiveType.Cube, "glyphTop", new Vector3(tx, 4.22f, -2.2f), new Vector3(3.35f, 0.12f, 0.1f), goldLight, root);
+                Prim(PrimitiveType.Cube, "glyphBot", new Vector3(tx, 2.58f, -2.2f), new Vector3(3.35f, 0.12f, 0.1f), goldLight, root);
+                for (int g = 0; g < 5; g++)
+                {
+                    float gx = tx - 1.2f + g * 0.6f;
+                    Prim(PrimitiveType.Cube, "glyph", new Vector3(gx, 3.4f, -2.21f), new Vector3(0.22f, 0.75f, 0.05f), goldMat, root);
+                }
+
+                // flagpole with a pennant
+                Prim(PrimitiveType.Cylinder, "flagpole", new Vector3(tx - side * 1.5f, 5.6f, -2.5f), new Vector3(0.11f, 5.6f, 0.11f), goldMat, root);
+                Prim(PrimitiveType.Cube, "pennant", new Vector3(tx - side * 1.5f + side * 0.42f, 10.5f, -2.5f), new Vector3(0.8f, 0.5f, 0.05f), blueLight, root);
             }
 
-            for (int i = 0; i < 2; i++)
+            // --- gateway between the towers ---
+            Prim(PrimitiveType.Cube, "doorRecess", new Vector3(0f, 2.3f, -2.3f), new Vector3(3.2f, 4.6f, 0.4f), blue, root);
+            Prim(PrimitiveType.Cube, "doorFrameL", new Vector3(-1.75f, 2.3f, -2.42f), new Vector3(0.3f, 4.8f, 0.3f), goldMat, root);
+            Prim(PrimitiveType.Cube, "doorFrameR", new Vector3(1.75f, 2.3f, -2.42f), new Vector3(0.3f, 4.8f, 0.3f), goldMat, root);
+            Prim(PrimitiveType.Cube, "lintel", new Vector3(0f, 4.85f, -2.42f), new Vector3(3.9f, 0.5f, 0.34f), goldLight, root);
+            Prim(PrimitiveType.Cube, "lintelBand", new Vector3(0f, 5.25f, -2.4f), new Vector3(4.1f, 0.4f, 0.3f), blue, root);
+
+            // scarab emblem over the door
+            Prim(PrimitiveType.Sphere, "scarabBody", new Vector3(0f, 5.95f, -2.5f), new Vector3(0.8f, 0.6f, 0.3f), goldLight, root);
+            Prim(PrimitiveType.Sphere, "scarabHead", new Vector3(0f, 6.25f, -2.52f), new Vector3(0.34f, 0.26f, 0.26f), goldMat, root);
+            for (int l = -1; l <= 1; l += 2)
             {
-                float x = (i == 0 ? -1f : 1f) * (laneHalfWidth + 1.2f);
-                Prim(PrimitiveType.Capsule, "statue", new Vector3(x, 1.6f, -2.2f), new Vector3(1.1f, 1.6f, 1.1f), goldMat, root);
+                GameObject leg = Prim(PrimitiveType.Cube, "scarabLeg", new Vector3(l * 0.42f, 5.9f, -2.52f), new Vector3(0.5f, 0.1f, 0.08f), goldMat, root);
+                leg.transform.localRotation = Quaternion.Euler(0f, 0f, l * 25f);
+            }
+
+            // --- flanking obelisks ---
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float ox = side * 6.6f;
+                Prim(PrimitiveType.Cube, "obeliskBase", new Vector3(ox, 0.35f, -2.4f), new Vector3(1.3f, 0.7f, 1.3f), wall, root);
+                Prim(PrimitiveType.Cube, "obeliskShaft", new Vector3(ox, 3.1f, -2.4f), new Vector3(0.85f, 4.8f, 0.85f), wallLight, root);
+                Prim(PrimitiveType.Cube, "obeliskShaft2", new Vector3(ox, 5.6f, -2.4f), new Vector3(0.62f, 0.6f, 0.62f), wallLight, root);
+                Prim(PrimitiveType.Cube, "pyramidion", new Vector3(ox, 6.05f, -2.4f), new Vector3(0.55f, 0.55f, 0.55f), goldLight, root)
+                    .transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
+                Prim(PrimitiveType.Cube, "obeliskGlyph", new Vector3(ox, 3.1f, -2.84f), new Vector3(0.4f, 3.6f, 0.05f), blue, root);
+            }
+
+            // --- seated colossi guarding the gate ---
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float cx = side * 5.1f;
+                Prim(PrimitiveType.Cube, "colossusSeat", new Vector3(cx, 0.6f, -2.8f), new Vector3(1.5f, 1.2f, 1.6f), wall, root);
+                Prim(PrimitiveType.Capsule, "colossusTorso", new Vector3(cx, 2.1f, -2.8f), new Vector3(1.1f, 0.9f, 1.1f), goldMat, root);
+                Prim(PrimitiveType.Sphere, "colossusHead", new Vector3(cx, 3.1f, -2.8f), new Vector3(0.66f, 0.7f, 0.66f), goldLight, root);
+                Prim(PrimitiveType.Cube, "nemes", new Vector3(cx, 3.18f, -2.72f), new Vector3(0.95f, 0.62f, 0.75f), blue, root);
+                Prim(PrimitiveType.Cube, "cobra", new Vector3(cx, 3.5f, -3.02f), new Vector3(0.16f, 0.2f, 0.16f), goldMat, root);
+            }
+
+            // --- the enemy base hit box sits on the gate ---
+            Prim(PrimitiveType.Cube, "gatePlate", new Vector3(0f, 2.3f, -2.55f), new Vector3(2.4f, 3.4f, 0.1f), blueLight, root);
+        }
+
+        private void CreatePalm(Vector3 pos)
+        {
+            Material trunk = Mats.Opaque(new Color(0.42f, 0.29f, 0.16f), 0.05f);
+            Material trunkDark = Mats.Opaque(new Color(0.32f, 0.22f, 0.12f), 0.05f);
+            Material leaf = Mats.Opaque(new Color(0.20f, 0.45f, 0.22f), 0.08f);
+            Material leafLight = Mats.Opaque(new Color(0.29f, 0.56f, 0.27f), 0.08f);
+            Material nut = Mats.Opaque(new Color(0.35f, 0.24f, 0.10f), 0.1f);
+
+            float h = 4.4f;
+            for (int i = 0; i < 5; i++)
+            {
+                float t = i / 4f;
+                float y = 0.5f + t * (h - 0.6f);
+                float w = Mathf.Lerp(0.34f, 0.22f, t);
+                GameObject seg = Prim(PrimitiveType.Cylinder, "trunk", pos + new Vector3(t * 0.35f, y, 0f), new Vector3(w, 0.55f, w), i % 2 == 0 ? trunk : trunkDark, transform);
+                seg.transform.localRotation = Quaternion.Euler(0f, 0f, -t * 6f);
+            }
+
+            Vector3 crown = pos + new Vector3(0.35f, h, 0f);
+            for (int i = 0; i < 9; i++)
+            {
+                float a = i * 40f;
+                float droop = 26f + (i % 3) * 9f;
+                Vector3 dir = new Vector3(Mathf.Cos(a * Mathf.Deg2Rad), 0f, Mathf.Sin(a * Mathf.Deg2Rad));
+                for (int s = 0; s < 3; s++)
+                {
+                    float reach = 0.55f + s * 0.62f;
+                    Vector3 p = crown + dir * reach + new Vector3(0f, 0.16f - s * s * 0.16f, 0f);
+                    GameObject frond = Prim(PrimitiveType.Cube, "frond", p, new Vector3(0.95f, 0.06f, 0.34f), s == 1 ? leafLight : leaf, transform);
+                    frond.transform.localRotation = Quaternion.Euler(0f, a, -droop + s * 8f);
+                }
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                float a = i * 120f;
+                Prim(PrimitiveType.Sphere, "coconut", crown + new Vector3(Mathf.Cos(a * Mathf.Deg2Rad) * 0.28f, -0.22f, Mathf.Sin(a * Mathf.Deg2Rad) * 0.28f), Vector3.one * 0.26f, nut, transform);
             }
         }
 

@@ -45,7 +45,7 @@ namespace GateRush.Gameplay
                 Vector3 p = units[i].pos;
                 p.y += bob;
 
-                Quaternion rot = Quaternion.Euler(0f, 0f, Mathf.Sin(time * 6f + units[i].bobPhase) * 4f);
+                Quaternion rot = Quaternion.Euler(7f, 0f, Mathf.Sin(time * 6f + units[i].bobPhase) * 4f);
                 float s = units[i].scale * UniformScale;
                 Vector3 scale = new Vector3(s, s * squash, s);
                 _buffer[filled++] = Matrix4x4.TRS(p, rot, scale);
